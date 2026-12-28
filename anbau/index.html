@@ -210,12 +210,12 @@
         <table>
           <thead>
             <tr>
-              <th>Frucht / Klasse</th>
-              <th>Saat &amp; Ernte<div class="th-sub">Geistal-Kalender</div></th>
-              <th>Ertrag / ha<div class="th-sub" id="thKipperSub">1,95× · 30 m³ Kipper</div></th>
-              <th>Preis / 1.000 L<div class="th-sub">Aktiv · Peak-Monat</div></th>
-              <th>Kosten / ha<div class="th-sub">Saat, Kalk, N/Herb, Masch.</div></th>
-              <th>Netto-Gewinn / ha<div class="th-sub">inkl. 60 % Stroh-Anteil</div></th>
+              <th class="sortable" data-sort="name">Frucht / Klasse<span class="sort-ind">⇅</span></th>
+              <th class="sortable" data-sort="plant">Saat &amp; Ernte<span class="sort-ind">⇅</span><div class="th-sub">Geistal-Kalender</div></th>
+              <th class="sortable" data-sort="yield">Ertrag / ha<span class="sort-ind">⇅</span><div class="th-sub" id="thKipperSub">1,95× · 30 m³ Kipper</div></th>
+              <th class="sortable" data-sort="price">Preis / 1.000 L<span class="sort-ind">⇅</span><div class="th-sub">Aktiv · Peak-Monat</div></th>
+              <th class="sortable" data-sort="cost">Kosten / ha<span class="sort-ind">⇅</span><div class="th-sub">Saat, Kalk, N/Herb, Masch.</div></th>
+              <th class="sortable sort-desc" data-sort="net">Netto-Gewinn / ha<span class="sort-ind">▼</span><div class="th-sub">inkl. 60 % Stroh-Anteil</div></th>
               <th>Praxis-Tipp</th>
             </tr>
           </thead>
@@ -313,6 +313,28 @@
     let beMode = "mod";
     let usePeak = false;
     let activeCat = "all";
+    let sortKey = "net";
+    let sortDir = -1; // -1 = desc, 1 = asc
+
+    const MONTH_ORD = { Jan:1, Feb:2, "Mär":3, Apr:4, Mai:5, Jun:6, Jul:7, Aug:8, Sep:9, Okt:10, Nov:11, Dez:12 };
+    function firstMonthNum(str) {
+      const m = (str || "").split("–")[0].trim();
+      return MONTH_ORD[m] || 99;
+    }
+
+    function updateSortHeaders() {
+      document.querySelectorAll("th.sortable").forEach(th => {
+        const k = th.dataset.sort;
+        th.classList.remove("sort-asc", "sort-desc");
+        const ind = th.querySelector(".sort-ind");
+        if (k === sortKey) {
+          th.classList.add(sortDir === 1 ? "sort-asc" : "sort-desc");
+          if (ind) ind.textContent = sortDir === 1 ? "▲" : "▼";
+        } else {
+          if (ind) ind.textContent = "⇅";
+        }
+      });
+    }
 
     function fmtEur(v) { return Math.round(v).toLocaleString("de-DE") + " €"; }
     function fmtNum(v) { return Math.round(v).toLocaleString("de-DE"); }
@@ -383,11 +405,14 @@
       });
 
       filtered.sort((a, b) => {
-        if (sortBy === "yield") return b.yHa - a.yHa;
-        if (sortBy === "price") return b.activePrice - a.activePrice;
-        if (sortBy === "name") return a.name.localeCompare(b.name, "de");
-        return b.netHa - a.netHa;
+        if (sortKey === "name") return a.name.localeCompare(b.name, "de") * sortDir;
+        if (sortKey === "plant") return (firstMonthNum(a.plant) - firstMonthNum(b.plant)) * sortDir;
+        if (sortKey === "yield") return (a.yHa - b.yHa) * sortDir;
+        if (sortKey === "price") return (a.activePrice - b.activePrice) * sortDir;
+        if (sortKey === "cost") return (a.costHa - b.costHa) * sortDir;
+        return (a.netHa - b.netHa) * sortDir;
       });
+      updateSortHeaders();
 
       const tbody = document.getElementById("cropTableBody");
       if (filtered.length === 0) {
@@ -476,9 +501,24 @@
       });
     });
 
+    document.querySelectorAll("th.sortable").forEach(th => {
+      th.addEventListener("click", () => {
+        const k = th.dataset.sort;
+        if (sortKey === k) sortDir *= -1;
+        else { sortKey = k; sortDir = (k === "name" || k === "plant" ? 1 : -1); }
+        const sel = document.getElementById("sortSelect");
+        if (sel && ["net","yield","price","name"].includes(k)) sel.value = k;
+        render();
+      });
+    });
+
     document.getElementById("trailerSize").addEventListener("input", render);
     document.getElementById("searchInput").addEventListener("input", render);
-    document.getElementById("sortSelect").addEventListener("change", render);
+    document.getElementById("sortSelect").addEventListener("change", () => {
+      sortKey = document.getElementById("sortSelect").value;
+      sortDir = (sortKey === "name" ? 1 : -1);
+      render();
+    });
     render();
   </script>
 </body>
