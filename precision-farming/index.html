@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bodenarten &amp; Pflanzen (Precision Farming) — Chaostrupp-FS25</title>
+  <meta name="description" content="Alle 40 Pflanzen auf der Geistal (inkl. 14 Mod-Früchte) mit Precision Farming Ertragspotenzial, optimaler Saatstärke, Stickstoffbedarf &amp; Subventionen." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Geistal × Precision Farming — Bodenarten &amp; Pflanzenübersicht" />
+  <meta property="og:description" content="Alle 40 Fruchtarten (26 Basis + 14 Geistal Mod-Früchte) mit effektivem Ertrag, optimaler Saatstärke &amp; N-Bedarf pro Bodenart. Inkl. Suche &amp; Filtern." />
+  <meta property="og:image" content="https://lordakder.github.io/Chaostrupp-FS25/assets/preview-pf.png" />
+  <meta name="theme-color" content="#22c55e" />
+  <link rel="stylesheet" href="../assets/theme.css" />
+  <style>
+    .header-flex { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .header-title { margin: 8px 0 6px; font-size: clamp(19px, 2.5vw, 24px); font-weight: 800; display: flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
+    .title-ico { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; background: rgba(59,130,246,0.16); color: var(--primary); flex-shrink: 0; }
+    .header-sub { margin: 0; font-size: 13px; color: var(--muted); max-width: 780px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 1024px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
+
+    .soil-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .soil-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+    .soil-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; color: #fff; flex-shrink: 0; }
+    .tag-base { font-family: Consolas, monospace; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--secondary); }
+    .soil-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    .soil-stats strong { color: var(--fg); }
+    .soil-stats .span2 { grid-column: span 2; }
+    .stat-item { display: flex; align-items: center; gap: 5px; }
+
+    .info-box { background: var(--content); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; font-size: 12px; }
+    .info-title { font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
+    .info-box p { margin: 0; color: var(--muted); line-height: 1.45; }
+    .info-box strong { color: var(--fg); }
+
+    .controls-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .cat-tabs { display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 2px; }
+    .cat-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border: none; border-radius: 8px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      background: var(--secondary); color: var(--fg);
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .cat-btn:hover { opacity: 0.85; }
+    .cat-btn.active { background: var(--primary); color: var(--primary-fg); }
+
+    .search-wrap { position: relative; flex-shrink: 0; }
+    .search-ico { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-input {
+      width: 240px; padding: 7px 12px 7px 32px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+      font-size: 12.5px; outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    @media (max-width: 640px) { .search-wrap, .search-input { width: 100%; } }
+
+    .controls-bot {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding-top: 10px; margin-top: 10px;
+      border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);
+    }
+    .chk-group { display: flex; flex-wrap: wrap; gap: 16px; }
+    .chk-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .chk-label input { accent-color: var(--primary); }
+
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 11.5px; color: var(--muted); padding: 0 4px; }
+    .legend-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; background: var(--secondary); font-weight: 600; font-size: 11px; }
+
+    .table-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+    thead tr { background: var(--content); border-bottom: 1px solid var(--border); }
+    th { padding: 11px 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    th .th-sub { font-size: 11px; font-weight: 400; margin-top: 2px; }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(30, 34, 45, 0.65); }
+    td { padding: 10px; vertical-align: top; }
+    .best-cell { background: rgba(34, 197, 94, 0.06); }
+
+    .soil-dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; margin-right: 4px; }
+    .crop-cell { display: flex; align-items: flex-start; gap: 10px; min-width: 195px; }
+    .crop-ico { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--content); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+    .crop-name { font-weight: 700; font-size: 12.5px; color: var(--fg); }
+    .crop-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .badge-mod { padding: 1px 6px; border-radius: 4px; font-size: 10.5px; font-weight: 700; background: var(--primary); color: #fff; }
+    .badge-std { padding: 1px 6px; border-radius: 4px; font-size: 10.5px; background: var(--secondary); color: var(--muted); }
+
+    .soil-cell { min-width: 155px; }
+    .y-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .y-val { font-family: Consolas, monospace; font-size: 14px; font-weight: 700; }
+    .y-green { color: var(--success); }
+    .y-warn { color: var(--warning); }
+    .y-muted { color: var(--muted); font-size: 12px; }
+    .top-pill { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 4px; background: var(--success); color: #052e16; font-size: 10px; font-weight: 800; }
+    .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: var(--muted); }
+    .rate-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 4px; background: var(--secondary); color: #e5e7eb; }
+    .n-chip { display: inline-flex; align-items: center; gap: 3px; }
+    .n-zero { color: var(--success); font-weight: 600; }
+    .note-cell { font-size: 11.5px; color: var(--muted); line-height: 1.45; min-width: 200px; }
+
+    .footer-list { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
+    .footer-list li { margin-bottom: 4px; }
+    .footer-list strong { color: var(--fg); }
+  </style>
+</head>
+<body>
+  <div id="site-nav" data-base="../" data-active="precision-farming"></div>
+
+  <main class="page-wrap">
+    <!-- Header -->
+    <header class="card header-flex">
+      <div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span class="pill">Farming Simulator 25</span>
+          <span class="pill">Geistal v1.5.1.0</span>
+          <span class="pill">Precision Farming DLC</span>
+        </div>
+        <h1 class="header-title">
+          <span class="title-ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>
+          </span>
+          Geistal × Precision Farming: Bodenarten- &amp; Pflanzenübersicht
+        </h1>
+        <p class="header-sub">
+          Exakte Werte aus unseren Server-Mods (<code>FS25_Geistal.zip</code> &amp; <code>FS25_precisionFarming.zip</code>) — alle <strong>40 Fruchtarten</strong> (26 Basis + 14 Geistal-Mod-Früchte) mit effektivem Ertragspotenzial, optimaler Saatstärke und Stickstoff-Zielwert je Bodenart.
+        </p>
+      </div>
+      <div class="no-print">
+        <button onclick="window.print()" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Als Poster drucken / PDF
+        </button>
+      </div>
+    </header>
+
+    <!-- 4 Soil Type Overview Cards -->
+    <section class="grid-4 print-break-avoid">
+      <div class="card">
+        <div class="soil-head">
+          <div class="soil-title">
+            <span class="soil-icon soil-dot-1">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="14" r="1.5" fill="currentColor"/><circle cx="12" cy="11" r="1.5" fill="currentColor"/><circle cx="17" cy="14" r="1.5" fill="currentColor"/><circle cx="10" cy="17" r="1.5" fill="currentColor"/><circle cx="15" cy="17" r="1.5" fill="currentColor"/><path d="M3 19c4-3 14-3 18 0" stroke-linecap="round"/></svg>
+            </span>
+            1. Lehmiger Sand
+          </div>
+          <span class="tag-base" style="color: var(--warning);">Basis 80%</span>
+        </div>
+        <div class="soil-stats">
+          <div class="stat-item">pH-Ziel: <strong>6,00</strong></div>
+          <div class="stat-item">pH/Ernte: <strong>-0,125</strong></div>
+          <div class="stat-item">Max. Saat: <strong>bis 90%</strong></div>
+          <div class="stat-item">Gülle/Mist: <strong>40 kg</strong></div>
+          <div class="stat-item span2">Geistal Gärrest / Feststoff: <strong>50 / 40 kg N</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="soil-head">
+          <div class="soil-title">
+            <span class="soil-icon soil-dot-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10c3-2 6 2 9 0s6 2 9 0"/><path d="M3 15c3-2 6 2 9 0s6 2 9 0"/><path d="M3 20c3-2 6 2 9 0s6 2 9 0"/></svg>
+            </span>
+            2. Sandiger Lehm
+          </div>
+          <span class="tag-base">Basis 100%</span>
+        </div>
+        <div class="soil-stats">
+          <div class="stat-item">pH-Ziel: <strong>6,50</strong></div>
+          <div class="stat-item">pH/Ernte: <strong>-0,125</strong></div>
+          <div class="stat-item">Max. Saat: <strong>100%</strong></div>
+          <div class="stat-item">Gülle/Mist: <strong>60 kg</strong></div>
+          <div class="stat-item span2">Geistal Gärrest / Feststoff: <strong>70 / 60 kg N</strong></div>
+        </div>
+      </div>
+
+      <div class="card card-top">
+        <div class="soil-head">
+          <div class="soil-title">
+            <span class="soil-icon soil-dot-3">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+            3. Lehm (TOP)
+          </div>
+          <span class="tag-base" style="color: var(--success);">Basis 125%</span>
+        </div>
+        <div class="soil-stats">
+          <div class="stat-item">pH-Ziel: <strong>6,75</strong></div>
+          <div class="stat-item">pH/Ernte: <strong>-0,250</strong></div>
+          <div class="stat-item">Max. Saat: <strong style="color: var(--success);">125% (141%*)</strong></div>
+          <div class="stat-item">Gülle/Mist: <strong>80 kg</strong></div>
+          <div class="stat-item span2">Geistal Gärrest / Feststoff: <strong>90 / 80 kg N</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="soil-head">
+          <div class="soil-title">
+            <span class="soil-icon soil-dot-4">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="3.5" rx="1"/><rect x="3" y="12" width="18" height="3.5" rx="1"/><rect x="3" y="18" width="18" height="3" rx="1"/></svg>
+            </span>
+            4. Schluffiger Ton
+          </div>
+          <span class="tag-base">Basis 90%</span>
+        </div>
+        <div class="soil-stats">
+          <div class="stat-item">pH-Ziel: <strong>7,00</strong></div>
+          <div class="stat-item">pH/Ernte: <strong>-0,250</strong></div>
+          <div class="stat-item">Max. Saat: <strong>bis 100%</strong></div>
+          <div class="stat-item">Gülle/Mist: <strong>60 kg</strong></div>
+          <div class="stat-item span2">Geistal Gärrest / Feststoff: <strong>70 / 60 kg N</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Highlights -->
+    <section class="card print-break-avoid">
+      <div class="grid-4">
+        <div class="info-box">
+          <div class="info-title" style="color: var(--success);">★ Lehm gewinnt immer (125%)</div>
+          <p>Jede Erntefrucht erreicht auf <strong>Lehm</strong> 125%. Mit optimaler Saatstärke holst du auf <strong>Ton</strong> 100% und auf <strong>Sand</strong> bis 90% heraus.</p>
+        </div>
+        <div class="info-box">
+          <div class="info-title" style="color: var(--warning);">▲ Achtung: Raps &amp; Roggen-Gruppe</div>
+          <p><strong>Raps:</strong> Hohe Saat senkt Ertrag überall! <strong>Roggen, Triticale, Dinkel, Grün-/Wickroggen:</strong> Sand max. 80%, Lehm braucht Standard-Saat.</p>
+        </div>
+        <div class="info-box">
+          <div class="info-title" style="color: var(--link);">✦ Geistal-Extra: Senf, Kartoffel, Gras</div>
+          <p>Variable Saatstärke neu für <strong>Kartoffeln, Gras, Wiese, Klee, Luzerne &amp; Ackergras</strong>. <strong>Senf</strong> auf Lehm bei Hoch ×1,125 (=141%*).</p>
+        </div>
+        <div class="info-box">
+          <div class="info-title" style="color: var(--success);">€ 0 kg N &amp; Geistal-Subventionen</div>
+          <p><strong>Soja &amp; Erbsen:</strong> 0 kg N! <strong>Februar-Bonus (Einfach/Normal/Schwer):</strong> Blühende ZF <strong>400/300/200 €</strong>, ZF-Mischung <strong>250/200/150 €</strong>, Senf <strong>200/150/100 €</strong>, Ölrettich <strong>100/75/50 €/ha</strong> + 25 kg N.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Controls -->
+    <section class="card no-print">
+      <div class="controls-top">
+        <div class="cat-tabs" id="catTabs">
+          <button data-cat="all" class="cat-btn active">Alle (40)</button>
+          <button data-cat="mod" class="cat-btn">★ Geistal Mod (14)</button>
+          <button data-cat="grain" class="cat-btn">Getreide &amp; Öl</button>
+          <button data-cat="maize_root" class="cat-btn">Mais &amp; Hackfrucht</button>
+          <button data-cat="forage" class="cat-btn">Grünland &amp; Futter</button>
+          <button data-cat="veg" class="cat-btn">Gemüse &amp; Spezial</button>
+          <button data-cat="cover" class="cat-btn">Zwischenfrüchte</button>
+        </div>
+        <div class="search-wrap">
+          <svg class="search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchInput" type="search" class="search-input" placeholder="Pflanze suchen (z. B. Dinkel, Raps)..." />
+        </div>
+      </div>
+      <div class="controls-bot">
+        <div class="chk-group">
+          <label class="chk-label">
+            <input id="onlySpecial" type="checkbox" />
+            <span>Nur Sonderfälle (abweichende Saat-Kurve / 0 kg N / Subvention)</span>
+          </label>
+          <label class="chk-label">
+            <input id="showAllSeedRates" type="checkbox" checked />
+            <span>Saatstärke &amp; N-Bedarf anzeigen</span>
+          </label>
+        </div>
+        <div id="resultCount" style="font-family: Consolas, monospace;">40 von 40 Pflanzen</div>
+      </div>
+    </section>
+
+    <!-- Legend -->
+    <div class="legend">
+      <strong style="color: var(--fg);">Symbol-Legende:</strong>
+      <span><span class="legend-pill" style="color: var(--success);">↓ Niedrig</span> Saatgut sparen</span>
+      <span><span class="legend-pill">— Standard</span> Normal-Saat</span>
+      <span><span class="legend-pill" style="color: var(--warning);">↑ Hoch</span> Ausgleichssaat</span>
+      <span><span class="legend-pill" style="color: var(--muted);">■ Fix</span> Keine var. Saat</span>
+      <span><span style="color: var(--link); font-weight: 700;">●</span> N-Zielwert (kg/ha)</span>
+    </div>
+
+    <!-- Master Table -->
+    <section class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Pflanze / Kategorie</th>
+              <th><span class="soil-dot soil-dot-1"></span>Lehmiger Sand<div class="th-sub">Basis 80% · pH 6,0</div></th>
+              <th><span class="soil-dot soil-dot-2"></span>Sandiger Lehm<div class="th-sub">Basis 100% · pH 6,5</div></th>
+              <th><span class="soil-dot soil-dot-3"></span>Lehm<div class="th-sub">Basis 125% · pH 6,75</div></th>
+              <th><span class="soil-dot soil-dot-4"></span>Schluffiger Ton<div class="th-sub">Basis 90% · pH 7,0</div></th>
+              <th>Besonderheit / Tipp</th>
+            </tr>
+          </thead>
+          <tbody id="cropTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="card print-break-avoid">
+      <strong style="font-size: 13px;">Berechnung &amp; Hinweise zu unseren Server-Mods</strong>
+      <ul class="footer-list">
+        <li><strong>Ertrags-Prozentwert</strong> = <code>Boden-Basispotenzial × Saatstärken-Faktor</code> bei optimalem pH, optimalem N und Unkrautbekämpfung. Beispiel: Auf Lehmigem Sand (80%) bringt hohe Saat (×1,125) insgesamt <strong>90%</strong>; auf Schluffigem Ton (90%) bringt hohe Saat (×1,111) volle <strong>100%</strong>.</li>
+        <li><strong>*Senf auf Lehm:</strong> In <code>mapGT.xml</code> ist für <code>MUSTARD</code> auf Boden 3 (Lehm) die Saat-Kurve <code>0.875 / 1.000 / 1.125</code> hinterlegt (rechnerisch 125% × 1,125 = 140,6%; die Ertragskarte färbt maximal bis 125%).</li>
+        <li><strong>Saatstärke:</strong> Automatische Saatstärke wählt immer die optimale Stufe. Wo mehrere Stufen denselben Maximalertrag liefern (z. B. Lehm mit <code>1.0 / 1.0 / 1.0</code>), wählt die Automatik die sparsamste Stufe (<strong>Niedrig</strong>).</li>
+        <li><strong>Geprüfte Mods:</strong> <code>FS25_Geistal</code> v1.5.1.0 (14 Zusatzfrüchte, eigene <code>mapGT_soilMap.grle</code>, Pflanzensensor-Support, <code>SOLID_GT</code> Feststoffe &amp; erhöhte Zwischenfrucht-Subventionen), <code>FS25_precisionFarming</code>, <code>FS25_CropControlOverride</code> &amp; <code>FS25_AdvancedSilageTypes</code>.</li>
+      </ul>
+    </footer>
+  </main>
+
+  <script src="../assets/nav.js"></script>
+  <script>
+    const CROP_ICONS = {
+      wheat: { color: "#f59e0b", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22V6"/><path d="M12 17c-3-1-5-3-5-6 3 0 5 2 5 6z"/><path d="M12 17c3-1 5-3 5-6-3 0-5 2-5 6z"/><path d="M12 11c-2.5-1-4-3-4-5.5 2.5 0 4 2 4 5.5z"/><path d="M12 11c2.5-1 4-3 4-5.5-2.5 0-4 2-4 5.5z"/></svg>` },
+      barley: { color: "#d97706", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22V7"/><path d="M12 16l-4-3M12 16l4-3M12 12l-4-3M12 12l4-3M12 8l-3-4M12 8l3-4M12 7V2"/></svg>` },
+      rye: { color: "#eab308", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22c0-7 2-12 5-17"/><path d="M13 15l-4-2M14 11l-4-2M15 8l-3-2M14 15l4-1M15 11l4-1"/></svg>` },
+      oat: { color: "#ca8a04", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22V5"/><path d="M12 10c-3 0-5 2-6 4"/><path d="M12 10c3 0 5 2 6 4"/><path d="M12 6c-2 0-4 1.5-5 3"/><path d="M12 6c2 0 4 1.5 5 3"/><circle cx="6" cy="15" r="1.2" fill="currentColor"/><circle cx="18" cy="15" r="1.2" fill="currentColor"/></svg>` },
+      flower: { color: "#facc15", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="10" r="2.5"/><path d="M12 22v-9.5"/><path d="M12 7.5V4M14.5 10H18M9.5 10H6M14 8l2.5-2.5M10 8L7.5 5.5"/></svg>` },
+      sunflower: { color: "#fbbf24", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>` },
+      pod: { color: "#4ade80", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 5c-4 1-11 4-14 14 10-3 13-10 14-14z"/><circle cx="10" cy="14" r="1" fill="currentColor"/><circle cx="13" cy="11" r="1" fill="currentColor"/><circle cx="16" cy="8" r="1" fill="currentColor"/></svg>` },
+      maize: { color: "#facc15", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="10" rx="4" ry="7"/><path d="M8 14c-2 2-3 5-2 7 2-1 4-2 6-2s4 1 6 2c1-2 0-5-2-7"/><path d="M12 3v14M8.5 8h7M8.5 12h7"/></svg>` },
+      potato: { color: "#d97706", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 13c0-4 3.5-7 8-7 4 0 6 2.5 6 6 0 4.5-3.5 7-7.5 7C7.5 19 5 16.5 5 13z"/><circle cx="10" cy="11" r="0.8" fill="currentColor"/><circle cx="14.5" cy="13.5" r="0.8" fill="currentColor"/><circle cx="11" cy="15" r="0.8" fill="currentColor"/></svg>` },
+      root: { color: "#f87171", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21c3.5-2.5 6-6.5 6-10a6 6 0 0 0-12 0c0 3.5 2.5 7.5 6 10z"/><path d="M12 5V2M9 3l3 2 3-2"/></svg>` },
+      carrot: { color: "#fb923c", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 19l11-7-5-5-6 12z"/><path d="M14.5 9.5L19 5M15 6l-1-3M18 9l3 1"/></svg>` },
+      grass: { color: "#22c55e", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20c0-6 2-12 4-15"/><path d="M12 20c0-7 0-13 0-17"/><path d="M19 20c0-6-2-12-4-15"/><path d="M3 20h18"/></svg>` },
+      clover: { color: "#4ade80", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="7.5" r="3"/><circle cx="8" cy="13" r="3"/><circle cx="16" cy="13" r="3"/><path d="M12 13v8"/></svg>` },
+      leaf: { color: "#34d399", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>` },
+      rice: { color: "#38bdf8", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 20c0-8 2-13 6-15"/><path d="M13 20c0-6 2-10 5-12"/><path d="M3 20h18"/></svg>` },
+      cotton: { color: "#cbd5e1", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><circle cx="8.5" cy="12" r="3"/><circle cx="15.5" cy="12" r="3"/><path d="M12 15v6"/></svg>` },
+      cane: { color: "#a3e635", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 21V3M14 21V5"/><path d="M10 9l-4-2M10 15l-4-2M14 11l4-2M14 17l4-2"/></svg>` },
+      tree: { color: "#22c55e", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22v-6"/><path d="M12 3L5 16h14L12 3z"/></svg>` },
+      grape: { color: "#a78bfa", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4M12 5c2-1 4-1 5 0" stroke-linecap="round"/><circle cx="9.5" cy="10" r="2"/><circle cx="14.5" cy="10" r="2"/><circle cx="12" cy="14" r="2"/><circle cx="8.5" cy="14" r="2"/><circle cx="15.5" cy="14" r="2"/><circle cx="12" cy="18" r="2"/></svg>` },
+      olive: { color: "#84cc16", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18L19 5"/><ellipse cx="10" cy="15" rx="2.5" ry="3.5" transform="rotate(-30 10 15)"/><ellipse cx="16" cy="11" rx="2.5" ry="3.5" transform="rotate(-30 16 11)"/></svg>` },
+      cover: { color: "#f472b6", svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.5"/><path d="M12 3a2.5 2.5 0 0 1 2.5 2.5c0 1.2-.8 2.2-2.5 3.5-1.7-1.3-2.5-2.3-2.5-3.5A2.5 2.5 0 0 1 12 3z"/><path d="M21 12a2.5 2.5 0 0 1-2.5 2.5c-1.2 0-2.2-.8-3.5-2.5 1.3-1.7 2.3-2.5 3.5-2.5A2.5 2.5 0 0 1 21 12z"/><path d="M12 21a2.5 2.5 0 0 1-2.5-2.5c0-1.2.8-2.2 2.5-3.5 1.7 1.3 2.5 2.3 2.5 3.5A2.5 2.5 0 0 1 12 21z"/><path d="M3 12a2.5 2.5 0 0 1 2.5-2.5c1.2 0 2.2.8 3.5 2.5-1.3 1.7-2.3 2.5-3.5 2.5A2.5 2.5 0 0 1 3 12z"/></svg>` }
+    };
+
+    const CROPS = [
+      { name: "Winterweizen", id: "WINTERWHEAT", icon: "wheat", mod: true, cat: "grain", special: false, s1: { y: 90, rate: "Hoch", k: 420, n: 140 }, s2: { y: 100, rate: "Standard", k: 300, n: 180 }, s3: { y: 125, rate: "Niedrig", k: 180, n: 200 }, s4: { y: 100, rate: "Hoch", k: 420, n: 160 }, note: "Identische PF-Werte wie Sommerweizen. Pflanzensensor & Fahrgassen aktiv." },
+      { name: "Wintergerste", id: "WINTERBARLEY", icon: "barley", mod: true, cat: "grain", special: false, s1: { y: 90, rate: "Hoch", k: 280, n: 120 }, s2: { y: 100, rate: "Standard", k: 220, n: 140 }, s3: { y: 125, rate: "Niedrig", k: 160, n: 180 }, s4: { y: 100, rate: "Hoch", k: 280, n: 120 }, note: "Identische PF-Werte wie Sommergerste. Geringer N-Bedarf auf Ton (120 kg)." },
+      { name: "Roggen", id: "RYE", icon: "rye", mod: true, cat: "grain", special: true, s1: { y: 80, rate: "Niedrig", k: 250, n: 130 }, s2: { y: 100, rate: "Standard", k: 300, n: 150 }, s3: { y: 125, rate: "Standard", k: 300, n: 170 }, s4: { y: 100, rate: "Hoch", k: 350, n: 140 }, note: "Sonderkurve: Auf Sand kein Hoch-Bonus (max. 80%); auf Lehm Standard statt Niedrig!" },
+      { name: "Triticale", id: "TRITICALE", icon: "rye", mod: true, cat: "grain", special: true, s1: { y: 80, rate: "Niedrig", k: 200, n: 150 }, s2: { y: 100, rate: "Standard", k: 300, n: 170 }, s3: { y: 125, rate: "Standard", k: 300, n: 190 }, s4: { y: 100, rate: "Hoch", k: 360, n: 160 }, note: "Sonderkurve wie Roggen: Sand max. 80% (Niedrig), Lehm braucht Standard-Saat." },
+      { name: "Dinkel", id: "SPELT", icon: "wheat", mod: true, cat: "grain", special: true, s1: { y: 80, rate: "Niedrig", k: 180, n: 140 }, s2: { y: 100, rate: "Standard", k: 260, n: 160 }, s3: { y: 125, rate: "Standard", k: 260, n: 180 }, s4: { y: 100, rate: "Hoch", k: 340, n: 150 }, note: "Sonderkurve wie Roggen: Sand max. 80% (Niedrig), Lehm braucht Standard-Saat." },
+      { name: "Senf", id: "MUSTARD", icon: "flower", mod: true, cat: "grain", special: true, s1: { y: 80, rate: "Niedrig", k: 20, n: 120 }, s2: { y: 100, rate: "Standard", k: 30, n: 140 }, s3: { y: 141, rate: "Hoch*", k: 40, n: 180 }, s4: { y: 100, rate: "Hoch", k: 40, n: 120 }, note: "Dreschbar & ZF-Subvention (200/150/100 €/ha)! Auf Lehm ×1,125 bei Hoch (=141%*)." },
+      { name: "Silomais", id: "SILAGEMAIZE", icon: "maize", mod: true, cat: "maize_root", special: false, s1: { y: 90, rate: "Hoch", k: 12, n: 120 }, s2: { y: 100, rate: "Standard", k: 10, n: 160 }, s3: { y: 125, rate: "Niedrig", k: 8, n: 200 }, s4: { y: 100, rate: "Hoch", k: 12, n: 180 }, note: "Häcksel-Faktor 7,9 (statt 7,0 bei Körnermais). Hoher N-Entzug beim Häckseln." },
+      { name: "Grünroggen", id: "GREENRYE", icon: "grass", mod: true, cat: "forage", special: true, s1: { y: 80, rate: "Niedrig", k: 200, n: 80 }, s2: { y: 100, rate: "Standard", k: 250, n: 90 }, s3: { y: 125, rate: "Standard", k: 250, n: 100 }, s4: { y: 100, rate: "Hoch", k: 300, n: 110 }, note: "Sonderkurve: Höchster N-Bedarf auf Ton (110 kg)! Sand max. 80%, Lehm Standard." },
+      { name: "Wickroggen", id: "VETCHRYE", icon: "grass", mod: true, cat: "forage", special: true, s1: { y: 80, rate: "Niedrig", k: 180, n: 80 }, s2: { y: 100, rate: "Standard", k: 230, n: 90 }, s3: { y: 125, rate: "Standard", k: 230, n: 100 }, s4: { y: 100, rate: "Hoch", k: 280, n: 110 }, note: "Wie Grünroggen: Höchster N-Bedarf auf Ton (110 kg), Lehm braucht Standard-Saat." },
+      { name: "Luzerne", id: "ALFALFA", icon: "clover", mod: true, cat: "forage", special: true, s1: { y: 90, rate: "Hoch", k: 2000, n: 20 }, s2: { y: 100, rate: "Standard", k: 2000, n: 40 }, s3: { y: 125, rate: "Niedrig", k: 1667, n: 60 }, s4: { y: 100, rate: "Hoch", k: 2000, n: 40 }, note: "Sehr sparsam bei N (20–60 kg)! Wächst nach; mit Geistal-Saatstärke." },
+      { name: "Klee", id: "CLOVER", icon: "clover", mod: true, cat: "forage", special: true, s1: { y: 90, rate: "Hoch", k: 2000, n: 40 }, s2: { y: 100, rate: "Standard", k: 2000, n: 60 }, s3: { y: 125, rate: "Niedrig", k: 1667, n: 80 }, s4: { y: 100, rate: "Hoch", k: 2000, n: 40 }, note: "Geringer N-Bedarf (40–80 kg). Wächst nach; eigene Klee-Silos & Silage." },
+      { name: "Ackergras", id: "FIELDGRASS", icon: "grass", mod: true, cat: "forage", special: false, s1: { y: 90, rate: "Hoch", k: 2000, n: 50 }, s2: { y: 100, rate: "Standard", k: 2000, n: 55 }, s3: { y: 125, rate: "Niedrig", k: 1667, n: 65 }, s4: { y: 100, rate: "Hoch", k: 2000, n: 65 }, note: "Dresch- oder mähbar (Mäher → direkt Heu!). Gleiche N-Werte wie Gras." },
+      { name: "Zwischenfrucht Mischung", id: "HUMUSACTIVE", icon: "leaf", mod: true, cat: "cover", special: true, s1: { y: 0, rate: "Niedrig", k: 30, n: 0 }, s2: { y: 0, rate: "Standard", k: 35, n: 0 }, s3: { y: 0, rate: "Hoch", k: 40, n: 0 }, s4: { y: 0, rate: "Hoch", k: 40, n: 0 }, note: "0 kg N nötig, +25 kg N beim Einarbeiten, 250/200/150 €/ha Subvention!" },
+      { name: "Blühende Zwischenfrucht", id: "FLOWERINGCATCHCROP", icon: "cover", mod: true, cat: "cover", special: true, s1: { y: 0, rate: "Niedrig", k: 30, n: 0 }, s2: { y: 0, rate: "Standard", k: 35, n: 0 }, s3: { y: 0, rate: "Hoch", k: 40, n: 0 }, s4: { y: 0, rate: "Hoch", k: 40, n: 0 }, note: "Top-Subvention auf Geistal: 400/300/200 €/ha im Februar + 25 kg N!" },
+      { name: "Sommerweizen (Weizen)", id: "WHEAT", icon: "wheat", mod: false, cat: "grain", special: false, s1: { y: 90, rate: "Hoch", k: 420, n: 140 }, s2: { y: 100, rate: "Standard", k: 300, n: 180 }, s3: { y: 125, rate: "Niedrig", k: 180, n: 200 }, s4: { y: 100, rate: "Hoch", k: 420, n: 160 }, note: "Standard-PF-Kurve. Hoher N-Bedarf auf Lehm (200 kg/ha)." },
+      { name: "Sommergerste (Gerste)", id: "BARLEY", icon: "barley", mod: false, cat: "grain", special: false, s1: { y: 90, rate: "Hoch", k: 280, n: 120 }, s2: { y: 100, rate: "Standard", k: 220, n: 140 }, s3: { y: 125, rate: "Niedrig", k: 160, n: 180 }, s4: { y: 100, rate: "Hoch", k: 280, n: 120 }, note: "Standard-PF-Kurve. Spart Dünger auf Schluffigem Ton (120 kg N)." },
+      { name: "Hafer", id: "OAT", icon: "oat", mod: false, cat: "grain", special: false, s1: { y: 90, rate: "Hoch", k: 280, n: 80 }, s2: { y: 100, rate: "Standard", k: 220, n: 100 }, s3: { y: 125, rate: "Niedrig", k: 160, n: 140 }, s4: { y: 100, rate: "Hoch", k: 280, n: 100 }, note: "Sparsamster Getreide-Typ beim Stickstoff (80–140 kg/ha)." },
+      { name: "Raps", id: "CANOLA", icon: "flower", mod: false, cat: "grain", special: true, s1: { y: 80, rate: "Standard", k: 52, n: 140 }, s2: { y: 100, rate: "Standard", k: 52, n: 180 }, s3: { y: 125, rate: "Niedrig", k: 35, n: 200 }, s4: { y: 90, rate: "Standard", k: 52, n: 160 }, note: "WICHTIG: Hohe Saatstärke senkt Ertrag auf jedem Boden (Sand 75%, Ton 80%, Lehm 115%)!" },
+      { name: "Sorghumhirse", id: "SORGHUM", icon: "oat", mod: false, cat: "grain", special: false, s1: { y: 90, rate: "Hoch", k: 14, n: 100 }, s2: { y: 100, rate: "Standard", k: 12, n: 120 }, s3: { y: 125, rate: "Niedrig", k: 10, n: 160 }, s4: { y: 100, rate: "Hoch", k: 14, n: 140 }, note: "Geringer N-Entzug (60–100 kg), hinterlässt viel Rest-Stickstoff." },
+      { name: "Sonnenblumen", id: "SUNFLOWER", icon: "sunflower", mod: false, cat: "grain", special: false, s1: { y: 90, rate: "Hoch", k: 14, n: 60 }, s2: { y: 100, rate: "Standard", k: 12, n: 80 }, s3: { y: 125, rate: "Niedrig", k: 10, n: 120 }, s4: { y: 100, rate: "Hoch", k: 14, n: 80 }, note: "Sehr niedriger N-Bedarf (60–120 kg) und geringer Entzug (30–70 kg)." },
+      { name: "Sojabohnen", id: "SOYBEAN", icon: "pod", mod: false, cat: "grain", special: true, s1: { y: 90, rate: "Hoch", k: 40, n: 0 }, s2: { y: 100, rate: "Standard", k: 35, n: 0 }, s3: { y: 125, rate: "Niedrig", k: 30, n: 0 }, s4: { y: 100, rate: "Hoch", k: 40, n: 0 }, note: "Leguminose: 0 kg N/ha nötig! Ideal auf mageren Böden." },
+      { name: "Körnermais (Mais)", id: "MAIZE", icon: "maize", mod: false, cat: "maize_root", special: false, s1: { y: 90, rate: "Hoch", k: 12, n: 120 }, s2: { y: 100, rate: "Standard", k: 10, n: 160 }, s3: { y: 125, rate: "Niedrig", k: 8, n: 200 }, s4: { y: 100, rate: "Hoch", k: 12, n: 180 }, note: "Standard-PF-Kurve. N-Entzug beim Häckseln höher (100–180 kg)." },
+      { name: "Kartoffeln", id: "POTATO", icon: "potato", mod: false, cat: "maize_root", special: true, s1: { y: 90, rate: "Hoch", k: 10, n: 100 }, s2: { y: 100, rate: "Standard", k: 9, n: 120 }, s3: { y: 125, rate: "Niedrig", k: 8, n: 160 }, s4: { y: 100, rate: "Hoch", k: 10, n: 140 }, note: "Geistal-Extra: Variable Saatstärke nachgerüstet! Spart auf Lehm ~50% Saatgut." },
+      { name: "Zuckerrüben", id: "SUGARBEET", icon: "root", mod: false, cat: "maize_root", special: false, s1: { y: 90, rate: "Hoch", k: 11, n: 120 }, s2: { y: 100, rate: "Standard", k: 10, n: 140 }, s3: { y: 125, rate: "Niedrig", k: 9, n: 180 }, s4: { y: 100, rate: "Hoch", k: 11, n: 160 }, note: "Keine Überdüngungsstrafe. Auf Geistal BGA-fähig." },
+      { name: "Karotten", id: "CARROT", icon: "carrot", mod: false, cat: "maize_root", special: false, s1: { y: 90, rate: "Hoch", k: 200, n: 80 }, s2: { y: 100, rate: "Standard", k: 175, n: 90 }, s3: { y: 125, rate: "Niedrig", k: 150, n: 110 }, s4: { y: 100, rate: "Hoch", k: 200, n: 100 }, note: "Moderater N-Bedarf (80–110 kg), keine Überdüngungsstrafe." },
+      { name: "Rote Bete", id: "BEETROOT", icon: "root", mod: false, cat: "maize_root", special: false, s1: { y: 90, rate: "Hoch", k: 70, n: 100 }, s2: { y: 100, rate: "Standard", k: 50, n: 120 }, s3: { y: 125, rate: "Niedrig", k: 40, n: 140 }, s4: { y: 100, rate: "Hoch", k: 70, n: 140 }, note: "Standard-PF-Kurve, keine Überdüngungsstrafe." },
+      { name: "Pastinaken", id: "PARSNIP", icon: "carrot", mod: false, cat: "maize_root", special: false, s1: { y: 90, rate: "Hoch", k: 45, n: 100 }, s2: { y: 100, rate: "Standard", k: 40, n: 120 }, s3: { y: 125, rate: "Niedrig", k: 35, n: 140 }, s4: { y: 100, rate: "Hoch", k: 45, n: 140 }, note: "Identische PF-N-Werte wie Rote Bete, keine Überdüngungsstrafe." },
+      { name: "Gras", id: "GRASS", icon: "grass", mod: false, cat: "forage", special: true, s1: { y: 90, rate: "Hoch", k: 2000, n: 50 }, s2: { y: 100, rate: "Standard", k: 2000, n: 55 }, s3: { y: 125, rate: "Niedrig", k: 1667, n: 65 }, s4: { y: 100, rate: "Hoch", k: 2000, n: 65 }, note: "Geistal-Extra: Variable Saatstärke aktiv! Niedriger N-Bedarf pro Schnitt." },
+      { name: "Wiese", id: "MEADOW", icon: "grass", mod: false, cat: "forage", special: true, s1: { y: 90, rate: "Hoch", k: 2000, n: 55 }, s2: { y: 100, rate: "Standard", k: 2000, n: 60 }, s3: { y: 125, rate: "Niedrig", k: 1667, n: 65 }, s4: { y: 100, rate: "Hoch", k: 2000, n: 65 }, note: "Geistal-Extra: Variable Saatstärke aktiv! Ähnlich Gras." },
+      { name: "Erbsen", id: "PEA", icon: "pod", mod: false, cat: "veg", special: true, s1: { y: 90, rate: "Hoch", k: 100, n: 0 }, s2: { y: 100, rate: "Standard", k: 90, n: 0 }, s3: { y: 125, rate: "Niedrig", k: 80, n: 0 }, s4: { y: 100, rate: "Hoch", k: 100, n: 0 }, note: "Leguminose: 0 kg N/ha nötig! Keine Überdüngungsstrafe." },
+      { name: "Grüne Bohnen", id: "GREENBEAN", icon: "pod", mod: false, cat: "veg", special: false, s1: { y: 90, rate: "Hoch", k: 35, n: 100 }, s2: { y: 100, rate: "Standard", k: 30, n: 110 }, s3: { y: 125, rate: "Niedrig", k: 25, n: 130 }, s4: { y: 100, rate: "Hoch", k: 35, n: 120 }, note: "Standard-PF-Kurve, mittlerer N-Bedarf (100–130 kg)." },
+      { name: "Spinat", id: "SPINACH", icon: "leaf", mod: false, cat: "veg", special: false, s1: { y: 90, rate: "Hoch", k: 120, n: 150 }, s2: { y: 100, rate: "Standard", k: 100, n: 160 }, s3: { y: 125, rate: "Niedrig", k: 80, n: 170 }, s4: { y: 100, rate: "Hoch", k: 120, n: 160 }, note: "Hoher N-Bedarf auf allen Böden (150–170 kg)." },
+      { name: "Langkornreis", id: "RICELONGGRAIN", icon: "rice", mod: false, cat: "veg", special: false, s1: { y: 90, rate: "Hoch", k: 500, n: 100 }, s2: { y: 100, rate: "Standard", k: 450, n: 120 }, s3: { y: 125, rate: "Niedrig", k: 400, n: 140 }, s4: { y: 100, rate: "Hoch", k: 500, n: 130 }, note: "Hat variable Saatstärke (im Gegensatz zu Nassreis!)." },
+      { name: "Reis (Nassreis)", id: "RICE", icon: "rice", mod: false, cat: "veg", special: true, s1: { y: 80, rate: "Fix", k: null, n: 100 }, s2: { y: 100, rate: "Fix", k: null, n: 120 }, s3: { y: 125, rate: "Fix", k: null, n: 140 }, s4: { y: 90, rate: "Fix", k: null, n: 130 }, note: "Keine variable Saatstärke → reines Bodenpotenzial (80/100/125/90%)." },
+      { name: "Baumwolle", id: "COTTON", icon: "cotton", mod: false, cat: "veg", special: true, s1: { y: 80, rate: "Fix", k: null, n: 80 }, s2: { y: 100, rate: "Fix", k: null, n: 100 }, s3: { y: 125, rate: "Fix", k: null, n: 120 }, s4: { y: 90, rate: "Fix", k: null, n: 100 }, note: "Keine variable Saatstärke → reines Bodenpotenzial." },
+      { name: "Zuckerrohr", id: "SUGARCANE", icon: "cane", mod: false, cat: "veg", special: true, s1: { y: 80, rate: "Fix", k: null, n: 120 }, s2: { y: 100, rate: "Fix", k: null, n: 160 }, s3: { y: 125, rate: "Fix", k: null, n: 200 }, s4: { y: 90, rate: "Fix", k: null, n: 180 }, note: "Keine variable Saatstärke → reines Bodenpotenzial. Wächst nach." },
+      { name: "Pappeln", id: "POPLAR", icon: "tree", mod: false, cat: "veg", special: true, s1: { y: 80, rate: "Fix", k: null, n: 120 }, s2: { y: 100, rate: "Fix", k: null, n: 160 }, s3: { y: 125, rate: "Fix", k: null, n: 180 }, s4: { y: 90, rate: "Fix", k: null, n: 140 }, note: "Keine variable Saatstärke → reines Bodenpotenzial." },
+      { name: "Trauben", id: "GRAPE", icon: "grape", mod: false, cat: "veg", special: true, s1: { y: 80, rate: "Fix", k: null, n: 70 }, s2: { y: 100, rate: "Fix", k: null, n: 80 }, s3: { y: 125, rate: "Fix", k: null, n: 90 }, s4: { y: 90, rate: "Fix", k: null, n: 75 }, note: "Dauerkultur ohne variable Saatstärke. Geringer N-Bedarf." },
+      { name: "Oliven", id: "OLIVE", icon: "olive", mod: false, cat: "veg", special: true, s1: { y: 80, rate: "Fix", k: null, n: 80 }, s2: { y: 100, rate: "Fix", k: null, n: 110 }, s3: { y: 125, rate: "Fix", k: null, n: 120 }, s4: { y: 90, rate: "Fix", k: null, n: 100 }, note: "Dauerkultur ohne variable Saatstärke. Moderater N-Bedarf." },
+      { name: "Ölrettich", id: "OILSEEDRADISH", icon: "root", mod: false, cat: "cover", special: true, s1: { y: 0, rate: "Niedrig", k: 150, n: 0 }, s2: { y: 0, rate: "Niedrig", k: 150, n: 0 }, s3: { y: 0, rate: "Niedrig", k: 150, n: 0 }, s4: { y: 0, rate: "Niedrig", k: 150, n: 0 }, note: "Zwischenfrucht: +25 kg N beim Einarbeiten. Geistal-Subvention: 100/75/50 €/ha." }
+    ];
+
+    const CAT_LABELS = {
+      grain: "Getreide & Öl",
+      maize_root: "Mais & Hackfrucht",
+      forage: "Grünland & Futter",
+      veg: "Gemüse & Spezial",
+      cover: "Zwischenfrucht"
+    };
+
+    let activeCat = "all";
+
+    function rateSym(r) {
+      if (r === "Niedrig") return `<span style="color: var(--success); font-weight:700;">↓</span>`;
+      if (r.startsWith("Hoch")) return `<span style="color: var(--warning); font-weight:700;">↑</span>`;
+      if (r === "Fix") return `<span style="color: var(--muted);">■</span>`;
+      return `<span style="color: var(--muted);">—</span>`;
+    }
+
+    function renderSoilCell(s, showDetails, isBest) {
+      const yTxt = s.y === 0 ? "Gründüngung" : (s.y === 141 ? "141%*" : `${s.y}%`);
+      const yCls = s.y === 0 ? "y-muted" : (s.y >= 125 ? "y-green" : (s.y < 90 ? "y-warn" : ""));
+      const nHtml = s.n === 0
+        ? `<span class="n-chip n-zero">✓ 0 kg N</span>`
+        : `<span class="n-chip"><span style="color: var(--link);">●</span> ${s.n} kg N</span>`;
+      return `
+        <td class="soil-cell ${isBest ? 'best-cell' : ''}">
+          <div class="y-row">
+            <span class="y-val ${yCls}">${yTxt}</span>
+            ${isBest && s.y > 0 ? '<span class="top-pill">★ TOP</span>' : ''}
+          </div>
+          ${showDetails ? `
+            <div class="meta-row">
+              <span class="rate-chip">${rateSym(s.rate)} ${s.rate}${s.k ? ` (${s.k})` : ""}</span>
+              ${nHtml}
+            </div>
+          ` : ''}
+        </td>
+      `;
+    }
+
+    function renderTable() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const onlySpecial = document.getElementById("onlySpecial").checked;
+      const showDetails = document.getElementById("showAllSeedRates").checked;
+
+      const filtered = CROPS.filter(c => {
+        if (activeCat === "mod" && !c.mod) return false;
+        if (activeCat !== "all" && activeCat !== "mod" && c.cat !== activeCat) return false;
+        if (onlySpecial && !c.special) return false;
+        if (q && !c.name.toLowerCase().includes(q) && !c.note.toLowerCase().includes(q) && !c.id.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("resultCount").textContent = `${filtered.length} von ${CROPS.length} Pflanzen`;
+      const tbody = document.getElementById("cropTableBody");
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="padding:32px; text-align:center; color:var(--muted);">Keine Pflanze für diesen Filter gefunden.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        const maxY = Math.max(c.s1.y, c.s2.y, c.s3.y, c.s4.y);
+        const ic = CROP_ICONS[c.icon] || CROP_ICONS.leaf;
+        return `
+          <tr>
+            <td>
+              <div class="crop-cell">
+                <span class="crop-ico" style="color:${ic.color};">${ic.svg}</span>
+                <div>
+                  <div class="crop-name">${c.name}</div>
+                  <div class="crop-tags">
+                    ${c.mod ? '<span class="badge-mod">★ Geistal Mod</span>' : '<span class="badge-std">Basis</span>'}
+                    <span class="badge-std">${CAT_LABELS[c.cat]}</span>
+                  </div>
+                </div>
+              </div>
+            </td>
+            ${renderSoilCell(c.s1, showDetails, maxY > 0 && c.s1.y === maxY)}
+            ${renderSoilCell(c.s2, showDetails, maxY > 0 && c.s2.y === maxY)}
+            ${renderSoilCell(c.s3, showDetails, maxY > 0 && c.s3.y === maxY)}
+            ${renderSoilCell(c.s4, showDetails, maxY > 0 && c.s4.y === maxY)}
+            <td class="note-cell">${c.note}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCat = btn.dataset.cat;
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === activeCat));
+        renderTable();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderTable);
+    document.getElementById("onlySpecial").addEventListener("change", renderTable);
+    document.getElementById("showAllSeedRates").addEventListener("change", renderTable);
+    renderTable();
+  </script>
+</body>
+</html>
