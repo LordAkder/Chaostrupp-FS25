@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PF-Guide &amp; Umwelt-Punkte — Chaostrupp-FS25</title>
+  <meta name="description" content="Precision Farming Guide für unseren Geistal-Server: 100-Punkte-Umweltsystem mit Live-Rechner, Dünger-Nährstoffe, Sensoren, pH- &amp; N-Ertragsverlust-Kurven und 100-Punkte-Checkliste." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Chaostrupp-FS25 — Precision Farming Guide &amp; 100-Punkte-System" />
+  <meta property="og:description" content="So holst du 100 Umweltpunkte (+15 % Verkaufspreis!) auf der Geistal: Live-Punkterechner, Dünger- &amp; Sensor-Tabellen, pH-/N-Verlustkurven &amp; Schritt-für-Schritt-Workflow." />
+  <meta property="og:image" content="https://lordakder.github.io/Chaostrupp-FS25/assets/preview-pf.png" />
+  <meta name="theme-color" content="#22c55e" />
+  <link rel="stylesheet" href="../assets/theme.css" />
+  <style>
+    .header-flex { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .header-title { margin: 8px 0 6px; font-size: clamp(19px, 2.5vw, 24px); font-weight: 800; display: flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
+    .title-ico { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; background: rgba(34,197,94,0.16); color: var(--success); flex-shrink: 0; }
+    .header-sub { margin: 0; font-size: 13px; color: var(--muted); max-width: 820px; }
+
+    .sec-title { margin: 0 0 12px; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    @media (max-width: 1024px) { .grid-5 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 760px) { .grid-2, .grid-3, .grid-5 { grid-template-columns: 1fr; } }
+
+    /* Interactive Score Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .calc-grid { grid-template-columns: 1fr; } }
+    .calc-controls { display: flex; flex-direction: column; gap: 10px; }
+    .calc-row {
+      background: var(--content); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .calc-row-title { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .calc-pts { font-family: Consolas, monospace; font-size: 12px; font-weight: 700; color: var(--success); }
+    .calc-select {
+      padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--card); color: var(--fg); font-size: 12px; outline: none; max-width: 100%;
+    }
+    .calc-select:focus { border-color: var(--primary); }
+
+    .score-panel {
+      background: var(--content); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .score-big { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .score-num { font-family: Consolas, monospace; font-size: 38px; font-weight: 900; line-height: 1; }
+    .score-bonus { font-family: Consolas, monospace; font-size: 18px; font-weight: 800; padding: 4px 10px; border-radius: 8px; }
+    .bonus-pos { background: rgba(34,197,94,0.16); color: var(--success); }
+    .bonus-neu { background: var(--secondary); color: var(--muted); }
+    .bonus-neg { background: rgba(248,113,113,0.16); color: #f87171; }
+    .progress-track { width: 100%; height: 12px; border-radius: 999px; background: var(--secondary); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.2s, background-color 0.2s; }
+    .score-note { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .score-note strong { color: var(--fg); }
+
+    /* Tables */
+    .table-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+    thead tr { background: var(--content); border-bottom: 1px solid var(--border); }
+    th { padding: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    tbody tr { border-bottom: 1px solid var(--border); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(30,34,45,0.6); }
+    td { padding: 9px 10px; vertical-align: top; }
+
+    .mono { font-family: Consolas, monospace; }
+    .val-pos { color: var(--success); font-weight: 700; }
+    .val-warn { color: var(--warning); font-weight: 700; }
+    .val-neg { color: #f87171; font-weight: 700; }
+    .sub-line { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+
+    .bar-wrap { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+    .bar-bg { flex: 1; height: 7px; border-radius: 999px; background: var(--secondary); overflow: hidden; }
+    .bar-fg { height: 100%; border-radius: 999px; }
+
+    .badge-mod { padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: var(--primary); color: #fff; }
+    .badge-ok  { padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: rgba(34,197,94,0.16); color: var(--success); }
+    .badge-warn{ padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: rgba(245,158,11,0.18); color: var(--warning); }
+    .badge-err { padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: rgba(248,113,113,0.18); color: #f87171; }
+    .badge-std { padding: 1px 6px; border-radius: 4px; font-size: 10px; background: var(--secondary); color: var(--muted); }
+
+    /* Step Cards */
+    .step-card {
+      background: var(--content); border: 1px solid var(--border); border-radius: 10px;
+      padding: 13px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 999px;
+      background: var(--primary); color: #fff; font-weight: 800; font-size: 12px;
+    }
+    .step-title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+    .step-desc { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin: 0; }
+    .step-desc strong { color: var(--fg); }
+
+    .callout {
+      background: rgba(59,130,246,0.10); border: 1px solid rgba(59,130,246,0.35);
+      border-radius: 10px; padding: 12px 14px; font-size: 12px; color: var(--muted); line-height: 1.5;
+    }
+    .callout strong { color: var(--fg); }
+  </style>
+</head>
+<body>
+  <div id="site-nav" data-base="../" data-active="pf-guide"></div>
+
+  <main class="page-wrap">
+    <!-- Header -->
+    <header class="card header-flex">
+      <div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span class="pill">Precision Farming DLC</span>
+          <span class="pill">Geistal v1.5.1.0</span>
+          <span class="pill">Wirtschaft: Schwer</span>
+          <span class="pill">Balanced Economy</span>
+        </div>
+        <h1 class="header-title">
+          <span class="title-ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </span>
+          Precision Farming: Punktesystem, Technik &amp; Verlustkurven
+        </h1>
+        <p class="header-sub">
+          Alles zur <strong>100-Punkte-Umweltbewertung (bis +15 % Verkaufspreis!)</strong>, den genauen Dünger-Nährstoffen auf der Geistal, Sensor-Technik, pH-/N-Ertragsverlusten und dem optimalen 6-Schritte-Feldzyklus. Für Bodenarten &amp; Saatstärken pro Pflanze siehe <a href="../precision-farming/">Boden &amp; Saat</a>.
+        </p>
+      </div>
+      <div class="no-print">
+        <button onclick="window.print()" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Als Poster drucken / PDF
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. Interactive 100-Point Environmental Score Calculator -->
+    <section class="card print-break-avoid">
+      <h2 class="sec-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Interaktiver 100-Punkte-Umweltrechner
+      </h2>
+      <div class="calc-grid">
+        <div class="calc-controls">
+          <div class="calc-row">
+            <div>
+              <div class="calc-row-title">💧 Stickstoff (N) <span class="calc-pts" id="ptsN">30 / 30</span></div>
+              <div class="sub-line">Aktualisiert nach der Ernte · Überdüngung (+15 kg) = 0 Pkt.!</div>
+            </div>
+            <select id="selN" class="calc-select">
+              <option value="30" selected>Perfekt (-5 bis 0 kg) + Gülle- &amp; Pflanzensensor (30 Pkt.)</option>
+              <option value="20">Leicht überdüngt (+5 kg) oder ohne 1 Sensor (~20 Pkt.)</option>
+              <option value="10">Überdüngt (+10 kg) oder stark unterdüngt (~10 Pkt.)</option>
+              <option value="0">Stark überdüngt (≥ +15 kg) / ≤ -50 kg (0 Pkt.)</option>
+            </select>
+          </div>
+
+          <div class="calc-row">
+            <div>
+              <div class="calc-row-title">🌿 Unkrautbekämpfung <span class="calc-pts" id="ptsW">30 / 30</span></div>
+              <div class="sub-line">Spot-Spraying spart bis zu 90 % Herbizid</div>
+            </div>
+            <select id="selW" class="calc-select">
+              <option value="30" selected>Spot-Spraying (See &amp; Spray / WeedSeeker 2) (30 Pkt.)</option>
+              <option value="20">Mechanisch (Striegel / Hacke) (20 Pkt.)</option>
+              <option value="15">Flächig spritzen (ganzes Feld) (15 Pkt.)</option>
+              <option value="10">Gar nicht bekämpft (10 Pkt.)</option>
+            </select>
+          </div>
+
+          <div class="calc-row">
+            <div>
+              <div class="calc-row-title">🧪 pH-Wert (Kalkung) <span class="calc-pts" id="ptsPH">15 / 15</span></div>
+              <div class="sub-line">Aktualisiert nach Ernte · Überkalken (+0,25 pH) = 0 Pkt.!</div>
+            </div>
+            <select id="selPH" class="calc-select">
+              <option value="15" selected>Im Optimalbereich (-0,50 bis 0,00 pH) (15 Pkt.)</option>
+              <option value="8">Leicht zu sauer (-0,75 pH) (~8 Pkt.)</option>
+              <option value="0">Zu sauer (≤ -1,00 pH) oder überkalkt (≥ +0,25 pH) (0 Pkt.)</option>
+            </select>
+          </div>
+
+          <div class="calc-row">
+            <div>
+              <div class="calc-row-title">🔬 Bodenprobenahme <span class="calc-pts" id="ptsS">15 / 15</span></div>
+              <div class="sub-line">ISARIA SCOUT oder Karte kaufen (150 €/Probe auf Schwer)</div>
+            </div>
+            <select id="selS" class="calc-select">
+              <option value="15" selected>Feld beprobt &amp; analysiert (15 Pkt.)</option>
+              <option value="0">Keine Bodenproben genommen (0 Pkt.)</option>
+            </select>
+          </div>
+
+          <div class="calc-row">
+            <div>
+              <div class="calc-row-title">🚜 Bodenbearbeitung <span class="calc-pts" id="ptsT">10 / 10</span></div>
+              <div class="sub-line">Pflügen zerstört die Bodenstruktur &amp; bringt 0 Punkte</div>
+            </div>
+            <select id="selT" class="calc-select">
+              <option value="10" selected>Direktsaat / Minimale Bearbeitung (10 Pkt.)</option>
+              <option value="5">Flache Bearbeitung (Scheibenegge / Flachgrubber) (5 Pkt.)</option>
+              <option value="0">Tiefe Bearbeitung / Pflügen (0 Pkt.)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="score-panel">
+          <div style="font-size:12px; font-weight:700; color:var(--muted);">DEINE UMWELTBEWERTUNG</div>
+          <div class="score-big">
+            <div><span class="score-num" id="totalScore">100</span><span style="color:var(--muted); font-size:16px; font-weight:700;"> / 100</span></div>
+            <span class="score-bonus bonus-pos" id="priceBonus">+15,0 % Preis</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="scoreBar" style="width:100%; background:var(--success);"></div>
+          </div>
+          <div class="score-note" id="scoreExplain">
+            Bei <strong>100 Punkten</strong> bekommst du <strong>+15 % auf alle Verkaufspreise</strong> (neutral bei 50 Punkten = 0 %; darunter gibt es Preisabzug bis -15 %).
+          </div>
+          <div class="callout">
+            <strong>Zusammenspiel mit Balanced Economy (Schwer):</strong><br/>
+            Der Umwelt-Bonus wird <em>zusätzlich</em> auf die balancierten Preise gerechnet! Bei einem typischen Getreidefeld (~4.900 €/ha) bringen 100 Punkte ca. <strong>+735 €/ha</strong> extra — bei Hackfrüchten (~6.480 €/ha) sogar fast <strong>+970 €/ha</strong>! Das bezahlt Kalk, Dünger und Sensoren locker wieder rein.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. pH & Nitrogen Yield Loss Curves (exact from PrecisionFarming.xml) -->
+    <section class="grid-2 print-break-avoid">
+      <!-- Nitrogen Table -->
+      <div class="table-card">
+        <div style="padding:13px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <h2 class="sec-title" style="margin:0;">💧 Stickstoff (N): Ertrag vs. Umweltpunkte</h2>
+          <span class="badge-err">Überdüngung = 0 Pkt.!</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Abweichung vom N-Ziel</th>
+                <th>Ertragsfaktor</th>
+                <th>Umwelt-Score (30 Pkt.)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono val-neg">-140 kg/ha</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:14%; background:#f87171;"></div></div><span class="mono">14 %</span></div></td><td><span class="badge-err">0 Pkt.</span></td></tr>
+              <tr><td class="mono val-neg">-100 kg/ha</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:40%; background:#f87171;"></div></div><span class="mono">40 %</span></div></td><td><span class="badge-err">0 Pkt.</span></td></tr>
+              <tr><td class="mono val-warn">-60 kg/ha</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:70%; background:var(--warning);"></div></div><span class="mono">70 %</span></div></td><td><span class="badge-err">0 Pkt.</span></td></tr>
+              <tr><td class="mono val-warn">-40 kg/ha</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:82%; background:var(--warning);"></div></div><span class="mono">82 %</span></div></td><td><span class="badge-warn">~6 Pkt.</span></td></tr>
+              <tr><td class="mono">-20 kg/ha</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:90%; background:var(--primary);"></div></div><span class="mono">90 %</span></div></td><td><span class="badge-warn">~20 Pkt.</span></td></tr>
+              <tr><td class="mono">-10 kg/ha</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:95%; background:var(--success);"></div></div><span class="mono">95 %</span></div></td><td><span class="badge-ok">~27 Pkt.</span></td></tr>
+              <tr style="background:rgba(34,197,94,0.08);"><td class="mono val-pos">-5 bis 0 kg/ha (Ziel)</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:100%; background:var(--success);"></div></div><span class="mono val-pos">100 %</span></div></td><td><span class="badge-ok">30 Pkt. (100 %)</span></td></tr>
+              <tr><td class="mono val-warn">+5 kg/ha</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:99%; background:var(--success);"></div></div><span class="mono">~99 %</span></div></td><td><span class="badge-warn">20 Pkt. (66 %)</span></td></tr>
+              <tr><td class="mono val-warn">+10 kg/ha</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:99%; background:var(--success);"></div></div><span class="mono">~99 %</span></div></td><td><span class="badge-warn">10 Pkt. (33 %)</span></td></tr>
+              <tr><td class="mono val-neg">≥ +15 bis +20 kg/ha</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:98%; background:var(--warning);"></div></div><span class="mono">98 %</span></div></td><td><span class="badge-err">0 Pkt. (Auswaschung!)</span></td></tr>
+              <tr><td class="mono val-neg">+60 bis +100 kg/ha</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:88%; background:var(--warning);"></div></div><span class="mono">85–92 %</span></div></td><td><span class="badge-err">0 Pkt.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:10px 14px; font-size:11.5px; color:var(--muted); border-top:1px solid var(--border);">
+          <strong>Wichtig:</strong> Leichtes Überdüngen (+15 kg N) kostet kaum Ertrag (98 %), löscht aber <strong>sofort alle 30 Umweltpunkte</strong>! Lieber exakt oder minimal (-5 kg) darunter bleiben.
+        </div>
+      </div>
+
+      <!-- pH Table -->
+      <div class="table-card">
+        <div style="padding:13px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <h2 class="sec-title" style="margin:0;">🧪 pH-Wert (Kalk): Ertrag vs. Umweltpunkte</h2>
+          <span class="badge-err">Überkalken = 0 Pkt.!</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Abweichung vom pH-Ziel</th>
+                <th>Ertragsfaktor</th>
+                <th>Umwelt-Score (15 Pkt.)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono val-neg">≤ -1,000 pH (8 Stufen)</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:2%; background:#f87171;"></div></div><span class="mono">0 %</span></div></td><td><span class="badge-err">0 Pkt.</span></td></tr>
+              <tr><td class="mono val-neg">-0,750 pH (6 Stufen)</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:40%; background:#f87171;"></div></div><span class="mono">40 %</span></div></td><td><span class="badge-warn">~7,5 Pkt.</span></td></tr>
+              <tr><td class="mono val-warn">-0,625 pH (5 Stufen)</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:60%; background:var(--warning);"></div></div><span class="mono">60 %</span></div></td><td><span class="badge-warn">~11 Pkt.</span></td></tr>
+              <tr><td class="mono val-warn">-0,500 pH (4 Stufen)</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:80%; background:var(--warning);"></div></div><span class="mono">80 %</span></div></td><td><span class="badge-ok">15 Pkt. (100 %)</span></td></tr>
+              <tr><td class="mono">-0,375 pH (3 Stufen)</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:90%; background:var(--primary);"></div></div><span class="mono">90 %</span></div></td><td><span class="badge-ok">15 Pkt. (100 %)</span></td></tr>
+              <tr><td class="mono">-0,250 pH (2 Stufen)</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:95%; background:var(--success);"></div></div><span class="mono">95 %</span></div></td><td><span class="badge-ok">15 Pkt. (100 %)</span></td></tr>
+              <tr><td class="mono">-0,125 pH (1 Stufe)</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:97.5%; background:var(--success);"></div></div><span class="mono">97,5 %</span></div></td><td><span class="badge-ok">15 Pkt. (100 %)</span></td></tr>
+              <tr style="background:rgba(34,197,94,0.08);"><td class="mono val-pos">0,000 pH (Zielwert)</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:100%; background:var(--success);"></div></div><span class="mono val-pos">100 %</span></div></td><td><span class="badge-ok">15 Pkt. (100 %)</span></td></tr>
+              <tr><td class="mono val-warn">+0,125 pH (+1 Stufe)</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:97.5%; background:var(--warning);"></div></div><span class="mono">97,5 %</span></div></td><td><span class="badge-warn">~7,5 Pkt.</span></td></tr>
+              <tr><td class="mono val-neg">≥ +0,250 pH (+2 Stufen)</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:95%; background:var(--warning);"></div></div><span class="mono">95 %</span></div></td><td><span class="badge-err">0 Pkt. (Überkalkt!)</span></td></tr>
+              <tr><td class="mono val-neg">+0,750 bis +1,000 pH</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:55%; background:#f87171;"></div></div><span class="mono">40–80 %</span></div></td><td><span class="badge-err">0 Pkt.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:10px 14px; font-size:11.5px; color:var(--muted); border-top:1px solid var(--border);">
+          <strong>Kalk-Faustregel:</strong> Lehm &amp; Ton verlieren <strong>-0,25 pH/Ernte</strong> (alle 2 Ernten kalken!), Sand &amp; Sandiger Lehm nur <strong>-0,125 pH/Ernte</strong> (alle 3–4 Ernten). Bedarf: <strong>730 L/ha</strong> (~875 kg) pro +0,125 pH. Immer Automatik nutzen!
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Dünger- & Nährstoff-Tabelle (Geistal + PF) -->
+    <section class="table-card print-break-avoid">
+      <div style="padding:13px 16px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+        <h2 class="sec-title" style="margin:0;">🧪 Dünger- &amp; Stickstoff-Tabelle (Geistal + Precision Farming)</h2>
+        <span class="sub-line" style="margin:0;">Spalten anklickbar zum Sortieren</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="name" data-tbl="fert">Dünger / Quelle<span class="sort-ind">⇅</span></th>
+              <th class="sortable" data-sort="conc" data-tbl="fert">N-Gehalt<span class="sort-ind">⇅</span></th>
+              <th>Auto-Rate (Sand / S.Lehm / Lehm / Ton)</th>
+              <th>Steuerung &amp; Besonderheit auf der Geistal</th>
+            </tr>
+          </thead>
+          <tbody id="fertBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Technik & Sensoren -->
+    <section class="table-card print-break-avoid">
+      <div style="padding:13px 16px; border-bottom:1px solid var(--border);">
+        <h2 class="sec-title" style="margin:0;">📡 Technik, Sensoren &amp; Geistal-Kompatibilität</h2>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Technik / Gerät</th>
+              <th>Nutzen für Punkte &amp; Geld</th>
+              <th>Praxis-Hinweis auf der Geistal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ISARIA PRO Active</strong> <span class="badge-ok">Tag &amp; Nacht</span></td>
+              <td>Pflicht für volle <strong>30 N-Punkte</strong> beim Mineraldünger; misst echten N-Bedarf der Pflanzen live.</td>
+              <td>Frontanbau mit eigenem Licht (funktioniert auch nachts). Erst ab sichtbarem Grün (1. Wachstumsstufe) einsetzen!</td>
+            </tr>
+            <tr>
+              <td><strong>ISARIA PRO Compact</strong> <span class="badge-warn">Nur Tag</span></td>
+              <td>Gleiche Funktion wie PRO Active, direkt als Traktor-Konfiguration an den Spiegeln.</td>
+              <td>Günstiger &amp; blockiert keine Fronthydraulik — <strong>funktioniert aber nur bei Tageslicht</strong>!</td>
+            </tr>
+            <tr>
+              <td><strong>John Deere Manure Sensing</strong></td>
+              <td>Pflicht für volle <strong>30 N-Punkte</strong> bei Gülle; verhindert <strong>±40 % N-Schwankungen</strong> im Fass.</td>
+              <td>Für jedes Güllefass im Shop konfigurierbar. Ohne Sensor droht sofortige Überdüngung (+15 kg → 0 N-Punkte!).</td>
+            </tr>
+            <tr>
+              <td><strong>Spot-Spraying</strong> <span class="badge-ok">+30 Pkt.</span></td>
+              <td><strong>30/30 Unkrautpunkte</strong> (statt 15 bei flächig) &amp; spart bis zu <strong>90 % Herbizid</strong>.</td>
+              <td>Konfiguration <em>See &amp; Spray™</em> (John Deere) oder <em>WeedSeeker® 2</em> (andere Spritzen).</td>
+            </tr>
+            <tr>
+              <td><strong>Pulsweitenmodulation (PWM)</strong></td>
+              <td>Steuert jede Düse einzeln → exakte Menge auch in Kurven &amp; bei wechselnder Geschwindigkeit.</td>
+              <td>Besonders stark auf den engen, geschwungenen Geistal-Feldern!</td>
+            </tr>
+            <tr>
+              <td><strong>Fahrgassen &amp; RTK-Station</strong></td>
+              <td>Fahrgassen verhindern Fruchtzerstörung beim Düngen/Spritzen; RTK macht Helfer präziser.</td>
+              <td>Auf Geistal unterstützen <strong>alle Getreide-Mod-Früchte + Senf</strong> sowohl Pflanzensensor als auch Fahrgassen (Standard 27 m).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. Perfekter 100-Punkte-Feldzyklus -->
+    <section class="card print-break-avoid">
+      <h2 class="sec-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Der perfekte 100-Punkte-Feldzyklus (Schritt-für-Schritt)
+      </h2>
+      <div class="grid-3">
+        <div class="step-card">
+          <div class="step-title"><span class="step-num">1</span> Bodenproben nehmen (15 Pkt.)</div>
+          <p class="step-desc">Einmalig mit dem <strong>ISARIA SCOUT</strong> beproben &amp; ins Labor senden (spart 150 €/Probe auf Schwer). Daten bleiben dauerhaft erhalten.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-title"><span class="step-num">2</span> Kalken (alle 2–3 Ernten · 15 Pkt.)</div>
+          <p class="step-desc">Streuer auf <strong>Automatik</strong> lassen, um exakt 6,0 / 6,5 / 6,75 / 7,0 pH zu treffen. Niemals manuell überkalken (+0,25 pH = 0 Pkt.).</p>
+        </div>
+        <div class="step-card">
+          <div class="step-title"><span class="step-num">3</span> Organisch vordüngen (mit Sensor)</div>
+          <p class="step-desc">Vor der Saat Gülle (mit <strong>Manure Sensing</strong>), Mist, Gärreste oder Feststoffe ausbringen. Bei Soja &amp; Erbsen <strong>weglassen</strong> (0 kg N)!</p>
+        </div>
+        <div class="step-card">
+          <div class="step-title"><span class="step-num">4</span> Direktsaat &amp; Auto-Saatstärke (10 Pkt.)</div>
+          <p class="step-desc">Mit <strong>Direktsaatmaschine</strong> säen (10/10 Bearbeitungspunkte, kein Pflügen!). Variable Saatstärke auf <strong>Automatik</strong> + ggf. Fahrgassen setzen.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-title"><span class="step-num">5</span> Unkraut: Spot-Spraying (30 Pkt.)</div>
+          <p class="step-desc">Sobald Unkraut keimt, mit <strong>See &amp; Spray / WeedSeeker 2</strong> drüberfahren → volle 30 Punkte &amp; bis zu 90 % weniger Herbizidkosten.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-title"><span class="step-num">6</span> Rest-N mit Pflanzensensor (30 Pkt.)</div>
+          <p class="step-desc">Im 1. grünen Wachstumsstadium mit <strong>ISARIA PRO Active/Compact</strong> + Automatik auf Ziel-N düngen. Im Winter ggf. <strong>Blühende Zwischenfrucht</strong> (200 €/ha + 25 kg N)!</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/nav.js"></script>
+  <script>
+    // 1. Live 100-Point Environmental Score Calculator
+    function updateScore() {
+      const n  = parseInt(document.getElementById("selN").value, 10);
+      const w  = parseInt(document.getElementById("selW").value, 10);
+      const ph = parseInt(document.getElementById("selPH").value, 10);
+      const s  = parseInt(document.getElementById("selS").value, 10);
+      const t  = parseInt(document.getElementById("selT").value, 10);
+
+      document.getElementById("ptsN").textContent  = `${n} / 30`;
+      document.getElementById("ptsW").textContent  = `${w} / 30`;
+      document.getElementById("ptsPH").textContent = `${ph} / 15`;
+      document.getElementById("ptsS").textContent  = `${s} / 15`;
+      document.getElementById("ptsT").textContent  = `${t} / 10`;
+
+      const total = n + w + ph + s + t;
+      const bonusPct = ((total - 50) / 50) * 15; // -15% at 0, 0% at 50, +15% at 100
+
+      document.getElementById("totalScore").textContent = total;
+      const bar = document.getElementById("scoreBar");
+      bar.style.width = `${total}%`;
+
+      const badge = document.getElementById("priceBonus");
+      const explain = document.getElementById("scoreExplain");
+      const sign = bonusPct > 0 ? "+" : "";
+      badge.textContent = `${sign}${bonusPct.toFixed(1).replace(".", ",")} % Preis`;
+
+      if (total >= 80) {
+        bar.style.background = "var(--success)";
+        badge.className = "score-bonus bonus-pos";
+        explain.innerHTML = `Stark! Mit <strong>${total} Punkten</strong> erhältst du <strong>+${bonusPct.toFixed(1).replace(".", ",")} % Bonus</strong> auf deine Ernteverkäufe.`;
+      } else if (total >= 50) {
+        bar.style.background = "var(--warning)";
+        badge.className = bonusPct > 0 ? "score-bonus bonus-pos" : "score-bonus bonus-neu";
+        explain.innerHTML = `Solide Mitte: <strong>+${bonusPct.toFixed(1).replace(".", ",")} %</strong> Verkaufsbonus. Prüfe oben, wo du schnell noch 10–20 Punkte holen kannst (z. B. Spot-Spraying oder Direktsaat).`;
+      } else {
+        bar.style.background = "#f87171";
+        badge.className = "score-bonus bonus-neg";
+        explain.innerHTML = `Achtung: Unter 50 Punkten bekommst du eine <strong>Preisstrafe (${bonusPct.toFixed(1).replace(".", ",")} %)</strong>! Oft liegt es an Überdüngung, Überkalkung oder Pflügen.`;
+      }
+    }
+
+    ["selN", "selW", "selPH", "selS", "selT"].forEach(id => {
+      document.getElementById(id).addEventListener("change", updateScore);
+    });
+    updateScore();
+
+    // 2. Sortable Fertilizer & Nitrogen Table (exact from PrecisionFarming.xml + Geistal mapGT.xml)
+    const FERTS = [
+      { name: "Flüssigdünger", badge: "Mineral", conc: 390, concTxt: "39 % N", rates: "Auto nach Frucht (Standard 60/80/100/80)", note: "Passt sich automatisch an Frucht & Boden an. Im 1. Wachstumsstadium mit Pflanzensensor ausbringen." },
+      { name: "Mineraldünger (KAS)", badge: "Mineral", conc: 270, concTxt: "27 % N", rates: "Auto nach Frucht (Standard 60/80/100/80)", note: "Passt sich automatisch an Frucht & Boden an. Mit Pflanzensensor optimale 30 N-Punkte." },
+      { name: "Mist", badge: "Organisch", conc: 7.0, concTxt: "7,0 kg N / t", rates: "40 / 60 / 80 / 60 kg N/ha", note: "Feste Ausbringrate nach Bodenart — vor der Saat ausbringen, Rest später mineralisch ergänzen." },
+      { name: "Gärreste (Geistal)", badge: "★ Geistal", conc: 5.5, concTxt: "5,5 kg N / m³", rates: "50 / 70 / 90 / 70 kg N/ha", note: "Auf der Geistal um +10 kg N/ha höhere Automatik-Raten als im Basisspiel! Mit Güllesensor ausbringen." },
+      { name: "Feststoffe (SOLID_GT)", badge: "★ Geistal", conc: 5.5, concTxt: "5,5 kg N / t", rates: "40 / 60 / 80 / 60 kg N/ha", note: "BGA-Feststoffe auf der Geistal (seit v1.4/1.5 voll Precision-Farming-fähig!)." },
+      { name: "Gülle", badge: "Organisch", conc: 4.0, concTxt: "4,0 kg N / m³", rates: "40 / 60 / 80 / 60 kg N/ha", note: "Ohne John Deere Manure Sensing bis ±40 % Schwankung → Sensor Pflicht für volle 30 Punkte!" },
+      { name: "Gehäckseltes Stroh", badge: "Gratis-N", conc: 25, concTxt: "+25 kg N / ha", rates: "Pauschal +25 kg N/ha", note: "Wenn der Mähdrescher Stroh häckselt statt Schwad abzulegen → spart direkt Dünger bei der Folgefrucht." },
+      { name: "Zwischenfrucht einarbeiten", badge: "Gratis-N", conc: 25, concTxt: "+25 kg N / ha", rates: "Pauschal +25 kg N/ha", note: "Gilt für Ölrettich, Senf, Zwischenfrucht-Mischung & Blühende ZF (+ bis 200 €/ha Subvention auf Schwer!)." }
+    ];
+
+    let fSortKey = "conc";
+    let fSortDir = -1;
+
+    function renderFerts() {
+      const list = [...FERTS].sort((a, b) => {
+        if (fSortKey === "name") return a.name.localeCompare(b.name, "de") * fSortDir;
+        return (a.conc - b.conc) * fSortDir;
+      });
+      document.querySelectorAll('th.sortable[data-tbl="fert"]').forEach(th => {
+        const k = th.dataset.sort;
+        th.classList.remove("sort-asc", "sort-desc");
+        const ind = th.querySelector(".sort-ind");
+        if (k === fSortKey) {
+          th.classList.add(fSortDir === 1 ? "sort-asc" : "sort-desc");
+          if (ind) ind.textContent = fSortDir === 1 ? "▲" : "▼";
+        } else if (ind) ind.textContent = "⇅";
+      });
+
+      document.getElementById("fertBody").innerHTML = list.map(f => `
+        <tr>
+          <td style="white-space:nowrap;">
+            <strong>${f.name}</strong>
+            <div style="margin-top:3px;">
+              ${f.badge.startsWith("★")
+                ? `<span class="badge-mod">${f.badge}</span>`
+                : (f.badge === "Gratis-N" ? `<span class="badge-ok">${f.badge}</span>` : `<span class="badge-std">${f.badge}</span>`)}
+            </div>
+          </td>
+          <td class="mono" style="font-weight:700; white-space:nowrap;">${f.concTxt}</td>
+          <td class="mono" style="font-size:11.5px; white-space:nowrap;">${f.rates}</td>
+          <td class="sub-line" style="margin-top:0;">${f.note}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.querySelectorAll('th.sortable[data-tbl="fert"]').forEach(th => {
+      th.addEventListener("click", () => {
+        const k = th.dataset.sort;
+        if (fSortKey === k) fSortDir *= -1;
+        else { fSortKey = k; fSortDir = (k === "name" ? 1 : -1); }
+        renderFerts();
+      });
+    });
+    renderFerts();
+  </script>
+</body>
+</html>
