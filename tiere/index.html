@@ -112,6 +112,71 @@
       margin-top: 4px; padding: 6px 8px; border-radius: 6px;
       background: rgba(59,130,246,0.12); color: #93c5fd; font-size: 11.5px;
     }
+
+    /* Lifecycle Explorer & Feed Calculator */
+    .lc-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .lc-btn {
+      padding: 5px 10px; border: 1px solid var(--border); border-radius: 7px;
+      background: var(--content); color: var(--muted); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .lc-btn:hover { color: var(--fg); border-color: var(--primary); }
+    .lc-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .lc-layout { display: grid; grid-template-columns: 1.65fr 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 960px) { .lc-layout { grid-template-columns: 1fr; } }
+    .chart-box {
+      background: var(--content); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .lg-dot { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+    .slider-bar {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px;
+    }
+    .slider-bar input[type="range"] { flex: 1; min-width: 160px; accent-color: var(--primary); cursor: pointer; }
+
+    .age-card {
+      background: var(--content); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .age-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .age-stat {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .age-stat-lbl { font-size: 10.5px; color: var(--muted); }
+    .age-stat-val { font-family: Consolas, monospace; font-size: 13.5px; font-weight: 800; color: var(--fg); margin-top: 2px; }
+
+    .lact-bars { display: flex; align-items: flex-end; gap: 4px; height: 90px; padding-top: 12px; }
+    .lact-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; justify-content: flex-end; }
+    .lact-bar { width: 100%; border-radius: 3px 3px 0 0; min-height: 2px; transition: height 0.2s; }
+    .lact-lbl { font-size: 9.5px; color: var(--muted); font-family: Consolas, monospace; }
+
+    .feed-calc-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+    .fc-input, .fc-select {
+      padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--content); color: var(--fg); font-size: 12.5px; font-weight: 600; outline: none;
+    }
+    .fc-input { width: 88px; font-family: Consolas, monospace; text-align: center; }
+    .fc-input:focus, .fc-select:focus { border-color: var(--primary); }
+    .fc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 900px) { .fc-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .fc-grid { grid-template-columns: 1fr; } }
+    .fc-box {
+      background: var(--content); border: 1px solid var(--border); border-radius: 9px;
+      padding: 11px 13px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .fc-lbl { font-size: 11px; color: var(--muted); }
+    .fc-val { font-family: Consolas, monospace; font-size: 16px; font-weight: 800; color: var(--fg); }
+    .fc-sub { font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .fc-mix {
+      margin-top: 12px; padding: 11px 14px; border-radius: 9px;
+      background: rgba(59,130,246,0.09); border: 1px solid rgba(59,130,246,0.3);
+      font-size: 12px; color: var(--muted); line-height: 1.5;
+    }
+    .fc-mix strong { color: var(--fg); }
   </style>
 </head>
 <body>
@@ -244,6 +309,150 @@
           <tbody id="animalTableBody"></tbody>
         </table>
       </div>
+    </section>
+
+    <!-- NEW: Lebenszyklus- & Verkaufskurven-Explorer (Geistal + EAS) -->
+    <section class="card print-break-avoid">
+      <h2 class="sec-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Lebenszyklus- &amp; Verkaufskurven-Explorer (Alter, Preis, Output &amp; EAS-Fruchtbarkeit)
+      </h2>
+      <div class="lc-tabs no-print" id="lcTabs"></div>
+
+      <div class="lc-layout">
+        <div class="chart-box">
+          <div class="chart-legend">
+            <span><span class="lg-dot" style="background:#22c55e;"></span>Verkaufspreis (€)</span>
+            <span id="lgOutWrap"><span class="lg-dot" style="background:#60a5fa;"></span><span id="lgOutLbl">Milch / Eier / Wolle (L/m)</span></span>
+            <span><span class="lg-dot" style="background:#f59e0b; border-top:2px dashed #f59e0b; height:0;"></span>Futter (L/m)</span>
+            <span><span class="lg-dot" style="background:#f87171;"></span>Ausgewählter Monat</span>
+          </div>
+          <div id="lcChartWrap" style="width:100%; overflow-x:auto;"></div>
+          <div class="slider-bar no-print">
+            <label for="ageSlider" style="font-weight:700; white-space:nowrap;">Alter prüfen:</label>
+            <input id="ageSlider" type="range" min="0" max="300" value="24" />
+            <span id="ageReadout" class="mono" style="font-weight:800; color:var(--primary); min-width:95px; text-align:right;">24 Mon. (2,0 J.)</span>
+          </div>
+        </div>
+
+        <div class="age-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <strong id="lcTitle" style="font-size:14px;">Milchkühe</strong>
+            <span id="lcPhaseBadge" class="badge-ok">Produktive Phase</span>
+          </div>
+          <div class="age-grid">
+            <div class="age-stat">
+              <div class="age-stat-lbl">Verkaufspreis (aktiv)</div>
+              <div class="age-stat-val val-pos" id="lcSell">—</div>
+            </div>
+            <div class="age-stat">
+              <div class="age-stat-lbl">Kaufpreis (im Alter)</div>
+              <div class="age-stat-val" id="lcBuy">—</div>
+            </div>
+            <div class="age-stat">
+              <div class="age-stat-lbl">Produkt-Output / Mon.</div>
+              <div class="age-stat-val" id="lcOut" style="color:var(--link);">—</div>
+            </div>
+            <div class="age-stat">
+              <div class="age-stat-lbl">Futterbedarf / Mon.</div>
+              <div class="age-stat-val" id="lcFood" style="color:var(--warning);">—</div>
+            </div>
+            <div class="age-stat">
+              <div class="age-stat-lbl">Mist / Gülle / Mon.</div>
+              <div class="age-stat-val" id="lcManure" style="font-size:12px;">—</div>
+            </div>
+            <div class="age-stat">
+              <div class="age-stat-lbl">EAS-Befruchtungschance</div>
+              <div class="age-stat-val" id="lcFert" style="font-size:12px;">—</div>
+            </div>
+          </div>
+          <div id="lcAdvice" class="sub-line" style="margin-top:2px; padding-top:8px; border-top:1px solid var(--border); font-size:11.5px;"></div>
+        </div>
+      </div>
+
+      <!-- EAS Lactation Mini-Chart + Lifecycle Milestones Table -->
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="chart-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+            <strong style="font-size:12.5px;">🥛 EAS-Laktationskurve nach Geburt (Kühe, Büffel &amp; Ziegen)</strong>
+            <span class="badge-mod">Peak Mon. 2: 120 %</span>
+          </div>
+          <div class="lact-bars" id="lactBars"></div>
+          <div class="sub-line" style="margin-top:8px;">
+            <strong>Mon. 0–19 nach Geburt:</strong> Start 100 % → <strong>Peak 120 % (Mon. 2, Futter 108 %)</strong> → Mon. 6 = 100 % → Mon. 12 = 70 % → <strong>ab Mon. 19 = 0 % Milch!</strong> Zudem <strong>2 Monate vor Geburt trocken (0 %)</strong>. Wartezeit nach Geburt für neue Befruchtung: Mon. 0 = 0 %, Mon. 1 = 40 %, Mon. 2 = 80 %, ab Mon. 3 = 100 %.
+          </div>
+        </div>
+
+        <div class="chart-box" style="padding:0; overflow:hidden;">
+          <div style="padding:10px 12px; border-bottom:1px solid var(--border); font-weight:700; font-size:12.5px;">
+            📅 Lebenszyklus- &amp; Zucht-Meilensteine (Geistal + EAS)
+          </div>
+          <div class="table-scroll">
+            <table style="font-size:11px;">
+              <thead>
+                <tr>
+                  <th>Tierart</th>
+                  <th>Zucht ab</th>
+                  <th>Peak</th>
+                  <th>Fruchtb. sinkt</th>
+                  <th>Output = 0</th>
+                  <th>Max-Alter</th>
+                </tr>
+              </thead>
+              <tbody id="milestoneBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW: Interaktiver Futter- & Stall-Bedarfsrechner -->
+    <section class="card print-break-avoid">
+      <h2 class="sec-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+        Futter-, Flächen- &amp; Output-Rechner für deinen Stall
+      </h2>
+      <div class="feed-calc-bar no-print">
+        <div>
+          <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Tierart</div>
+          <select id="fcAnimal" class="fc-select"></select>
+        </div>
+        <div>
+          <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Anzahl Tiere</div>
+          <input id="fcCount" type="number" min="1" max="2000" step="1" value="50" class="fc-input" />
+        </div>
+        <div>
+          <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Zeitraum</div>
+          <div class="seg-group" id="fcPeriodGroup">
+            <button class="seg-btn active" data-months="12">1 Jahr (12 Mon.)</button>
+            <button class="seg-btn" data-months="1">1 Monat</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-grid">
+        <div class="fc-box">
+          <div class="fc-lbl">Gesamt-Futterbedarf</div>
+          <div class="fc-val" id="fcFood" style="color:var(--warning);">—</div>
+          <div class="fc-sub" id="fcFoodSub">—</div>
+        </div>
+        <div class="fc-box">
+          <div class="fc-lbl">Stroh &amp; Wasser</div>
+          <div class="fc-val" id="fcStraw">—</div>
+          <div class="fc-sub" id="fcWaterSub">—</div>
+        </div>
+        <div class="fc-box">
+          <div class="fc-lbl">Mist &amp; Gülle Output</div>
+          <div class="fc-val" id="fcManure" style="color:var(--success);">—</div>
+          <div class="fc-sub" id="fcSlurrySub">—</div>
+        </div>
+        <div class="fc-box">
+          <div class="fc-lbl">Produkt-Output &amp; Kosten</div>
+          <div class="fc-val" id="fcOut" style="color:var(--link);">—</div>
+          <div class="fc-sub" id="fcCostSub">—</div>
+        </div>
+      </div>
+      <div class="fc-mix" id="fcMix"></div>
     </section>
 
     <!-- Verwendbares Futter (animalFood.xml) -->
@@ -674,8 +883,368 @@
       });
     });
 
-    document.getElementById("easToggle").addEventListener("change", render);
+    document.getElementById("easToggle").addEventListener("change", () => { render(); renderLifecycle(); renderFeedCalc(); });
     render();
+
+    // =========================================================================
+    // LEBENSZYKLUS- & VERKAUFSKURVEN-EXPLORER (Exakte Geistal animals.xml + EAS)
+    // =========================================================================
+    const LIFECYCLE = [
+      {
+        key: "cow_dairy", label: "🐄 Milchkuh", reproMin: 16, peakAge: 60, tooOld: 72, step: 7, maxAge: 300, outZero: 156, outUnit: "L Milch", isMilk: true,
+        beScale: 2450 / 2800,
+        buy: [[0,200],[16,2000],[24,2700],[36,3000],[60,3300],[84,1300]],
+        sell: [[0,150],[16,2000],[36,2600],[60,2800],[120,1000],[156,750]],
+        food: [[0,80],[6,150],[12,180],[18,200],[22,250],[27,325],[28,350]],
+        out: [[0,0],[23,0],[24,255],[36,280],[60,320],[72,320],[84,280],[96,260],[108,240],[120,150],[156,0]],
+        manure: [[0,40],[24,400]], slurry: [[0,80],[12,350],[24,500]],
+        advice: "Optimaler Austausch: Mit 60m (Verkaufs-Peak) oder 108–120m (bevor Milch stark abfällt). Ab 156m gibt sie 0 L Milch, lebt in EAS aber bis 300m!"
+      },
+      {
+        key: "cow_beef", label: "🐂 Mastrind", reproMin: 16, peakAge: 20, tooOld: 72, step: 7, maxAge: 300, outZero: null, outUnit: "", isMilk: false,
+        beScale: 3550 / 4500,
+        buy: [[0,300],[6,1000],[12,3200],[16,4000],[60,2000]],
+        sell: [[0,280],[16,2800],[20,4500],[60,1800],[156,500]],
+        food: [[0,160],[6,250],[12,400],[18,550],[22,625],[27,750],[28,975]],
+        out: [],
+        manure: [[0,100],[24,600]], slurry: [[0,80],[12,250],[24,500]],
+        advice: "UNBEDINGT mit 20 Monaten verkaufen! Ab 28m springt der Futterverbrauch auf 975 L/Monat während der Verkaufspreis fällt."
+      },
+      {
+        key: "cow_brahman", label: "🐃 Brahman", reproMin: 18, peakAge: 24, tooOld: 72, step: 7, maxAge: 300, outZero: null, outUnit: "", isMilk: false,
+        beScale: 4100 / 5500,
+        buy: [[0,300],[6,1000],[12,3200],[18,4300],[60,2000]],
+        sell: [[0,280],[16,2800],[20,4500],[24,5500],[60,1800],[156,500]],
+        food: [[0,160],[6,250],[12,400],[18,550],[22,625],[27,750],[28,975]],
+        out: [],
+        manure: [[0,100],[24,600]], slurry: [[0,80],[12,250],[24,500]],
+        advice: "Höchster Mastrind-Peak bei 24 Monaten! Direkt bei 24m verkaufen, bevor ab 28m 975 L/m Futter anfallen."
+      },
+      {
+        key: "buffalo", label: "🐃 Wasserbüffel", reproMin: 24, peakAge: 60, tooOld: 72, step: 7, maxAge: 300, outZero: 192, outUnit: "L Büffelmilch", isMilk: true,
+        beScale: 1.0,
+        buy: [[0,200],[24,1500],[36,1800],[60,2400],[192,800]],
+        sell: [[0,150],[24,1500],[36,1500],[60,2000],[192,400]],
+        food: [[0,80],[6,125],[12,250],[18,400],[22,500],[27,650],[28,700]],
+        out: [[0,0],[24,0],[25,5],[32,30],[60,60],[96,60],[192,0]],
+        manure: [[0,40],[24,380]], slurry: [[0,80],[12,250],[24,500]],
+        advice: "Langzeit-Tier: Volle 60 L Büffelmilch erst ab 60–96m (dafür extrem wertvoll). Spätestens bei ~120–140m austauschen (ab 192m = 0 L)."
+      },
+      {
+        key: "pig", label: "🐖 Schwein", reproMin: 6, peakAge: 12, tooOld: 48, step: 4, maxAge: 180, outZero: null, outUnit: "", isMilk: false,
+        beScale: 1080 / 2500,
+        buy: [[0,200],[3,500],[6,2000],[12,3000]],
+        sell: [[0,100],[6,500],[12,2500],[18,2000],[36,500]],
+        food: [[0,10],[6,120]],
+        out: [],
+        manure: [[0,20],[6,70],[12,150]], slurry: [[0,60],[6,130]],
+        advice: "Mastschweine exakt bei 12m verkaufen (Peak). Zuchtsauen werfen mit EAS 8–12 Ferkel alle 4m; Fruchtbarkeit sinkt ab 48m (-1 % alle 4m)."
+      },
+      {
+        key: "sheep", label: "🐑 Wollschaf", reproMin: 8, peakAge: 36, tooOld: 72, step: 7, maxAge: 144, outZero: null, outUnit: "L Wolle", isMilk: false,
+        beScale: 1.0,
+        buy: [[0,100],[36,1000]],
+        sell: [[0,100],[36,500],[72,100]],
+        food: [[0,10],[5,100]],
+        out: [[0,0],[5,0],[6,20],[18,120],[144,120]],
+        manure: [[0,10],[5,40]], slurry: [],
+        advice: "Wolle bleibt ab 18m konstant bei 120 L/m bis zum Höchstalter (144m)! Am besten einfach sehr lange halten (~120–132m)."
+      },
+      {
+        key: "goat", label: "🐐 Milchziege", reproMin: 8, peakAge: 36, tooOld: 72, step: 7, maxAge: 144, outZero: 132, outUnit: "L Ziegenmilch", isMilk: true,
+        beScale: 1450 / 1800,
+        buy: [[0,150],[8,600],[12,900],[17,1500],[36,1800]],
+        sell: [[0,100],[12,500],[36,1800],[60,1800],[132,100]],
+        food: [[0,10],[5,100]],
+        out: [[0,0],[11,0],[12,10],[17,40],[36,50],[60,50],[84,40],[108,20],[132,0]],
+        manure: [[0,10],[5,40],[18,80]], slurry: [],
+        advice: "Peak-Milch (50 L) & Peak-Verkauf (1.800 € orig.) zwischen 36 und 60m. Optimal mit 60–84m ersetzen (ab 132m = 0 L)."
+      },
+      {
+        key: "chicken", label: "🐔 Legehenne", reproMin: 6, peakAge: 12, tooOld: 36, step: 3, maxAge: 180, outZero: 96, outUnit: "L Eier", isMilk: false,
+        beScale: 1.0,
+        buy: [[0,5],[6,50],[12,80]],
+        sell: [[0,5],[6,25],[12,75],[24,75],[48,30],[96,5]],
+        food: [[0,2],[6,8],[12,12]],
+        out: [[0,0],[4,0],[5,7],[6,13],[12,25],[24,25],[36,21],[48,13],[96,0]],
+        manure: [[0,2],[6,10],[12,16]], slurry: [],
+        advice: "Volle 25 L Eier zwischen 12 und 24m, danach Abfall (48m = 13 L, 96m = 0 L!). Am besten mit 36–48m durch Junghennen ersetzen."
+      },
+      {
+        key: "duck", label: "🦆 Ente (Geistal)", reproMin: 6, peakAge: 3, tooOld: 36, step: 3, maxAge: 180, outZero: 96, outUnit: "L Eier", isMilk: false,
+        beScale: 1.0,
+        buy: [[0,15],[3,300],[6,200]],
+        sell: [[0,15],[3,300],[4,300],[6,200],[48,80],[180,10]],
+        food: [[0,5],[6,10]],
+        out: [[0,0],[5,0],[6,5],[12,13],[24,13],[48,8],[96,0]],
+        manure: [[0,5],[6,5]], slurry: [],
+        advice: "Jungenten unbedingt mit 3–4 Monaten verkaufen (300 € Peak!). Zuchtenten ab 6m halten und spätestens mit 48m austauschen."
+      },
+      {
+        key: "horse", label: "🐎 Pferd", reproMin: 22, peakAge: 36, tooOld: 180, step: 8, maxAge: 360, outZero: null, outUnit: "", isMilk: false,
+        beScale: 18500 / 20000,
+        buy: [[0,500],[24,5000]],
+        sell: [[0,400],[24,4000],[36,20000],[60,10000]],
+        food: [[0,100],[18,800]],
+        out: [],
+        manure: [[0,100],[18,1600]], slurry: [],
+        advice: "Bis 36 Monate trainieren & genau am 36m-Peak verkaufen! Danach halbiert sich der Wert bis 60m. Lebt in EAS bis 30 Jahre (360m)."
+      },
+      {
+        key: "rabbit", label: "🐇 Kaninchen", reproMin: 8, peakAge: 4, tooOld: 36, step: 3, maxAge: 180, outZero: null, outUnit: "", isMilk: false,
+        beScale: 64 / 150,
+        buy: [[0,110],[4,150],[8,80]],
+        sell: [[0,100],[4,150],[8,80],[60,10],[132,5]],
+        food: [[0,4],[4,8],[8,12]],
+        out: [],
+        manure: [], slurry: [],
+        advice: "Nachwuchs exakt mit 4 Monaten verkaufen (Peak)! Zuchthäsinnen ab 8m werfen alle 2m (0–3 Junge); ab 36m sinkt die Fruchtbarkeit."
+      }
+    ];
+
+    function sampleCurve(pts, age) {
+      if (!pts || pts.length === 0) return 0;
+      if (age <= pts[0][0]) return pts[0][1];
+      for (let i = 1; i < pts.length; i++) {
+        if (age <= pts[i][0]) {
+          const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+          if (x1 === x0) return y1;
+          return y0 + ((age - x0) / (x1 - x0)) * (y1 - y0);
+        }
+      }
+      return pts[pts.length - 1][1];
+    }
+
+    let activeLcKey = "cow_dairy";
+
+    function buildLcTabs() {
+      document.getElementById("lcTabs").innerHTML = LIFECYCLE.map(lc =>
+        `<button class="lc-btn ${lc.key === activeLcKey ? 'active' : ''}" data-lc="${lc.key}">${lc.label}</button>`
+      ).join("");
+      document.querySelectorAll("#lcTabs .lc-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeLcKey = btn.dataset.lc;
+          const lc = LIFECYCLE.find(x => x.key === activeLcKey);
+          const slider = document.getElementById("ageSlider");
+          slider.max = lc.maxAge;
+          slider.value = lc.peakAge;
+          buildLcTabs();
+          renderLifecycle();
+        });
+      });
+    }
+
+    function renderLifecycle() {
+      const lc = LIFECYCLE.find(x => x.key === activeLcKey) || LIFECYCLE[0];
+      const slider = document.getElementById("ageSlider");
+      if (parseInt(slider.max, 10) !== lc.maxAge) slider.max = lc.maxAge;
+      const age = parseInt(slider.value, 10);
+      const easOn = document.getElementById("easToggle").checked;
+      const sellScale = (priceMode === "be") ? lc.beScale : 1.0;
+
+      document.getElementById("ageReadout").textContent = `${age} Mon. (${(age / 12).toFixed(1).replace(".", ",")} J.)`;
+      document.getElementById("lcTitle").textContent = lc.label;
+
+      const curSell = sampleCurve(lc.sell, age) * sellScale;
+      const curBuy  = sampleCurve(lc.buy, age);
+      const curFood = sampleCurve(lc.food, age);
+      const rawOut  = sampleCurve(lc.out, age);
+      const curOut  = (lc.isMilk && easOn) ? rawOut * 0.75 : rawOut;
+      const curMan  = sampleCurve(lc.manure, age);
+      const curSlu  = sampleCurve(lc.slurry, age);
+
+      document.getElementById("lcSell").textContent = fmtEur(curSell);
+      document.getElementById("lcBuy").textContent = fmtEur(curBuy);
+      document.getElementById("lcOut").textContent = lc.out.length ? `${Math.round(curOut)} ${lc.outUnit}` : "Kein Produkt";
+      document.getElementById("lcFood").textContent = `${Math.round(curFood)} L / Mon.`;
+      document.getElementById("lcManure").textContent = (curMan > 0 || curSlu > 0)
+        ? `${Math.round(curMan)} L Mist${curSlu > 0 ? ` · ${Math.round(curSlu)} L Gülle` : ""}`
+        : "Kein Mist / Gülle";
+
+      // EAS Fertility & Phase
+      const badge = document.getElementById("lcPhaseBadge");
+      let fertText = "";
+      if (age < lc.reproMin) {
+        fertText = `Erst ab ${lc.reproMin}m`;
+        badge.className = "badge-std"; badge.textContent = "Jungtier";
+      } else if (age >= lc.maxAge) {
+        const malus = Math.ceil((age - lc.tooOld) / lc.step);
+        fertText = `${Math.max(0, 100 - malus)} % (⚠ 5%/m Tod)`;
+        badge.className = "badge-warn"; badge.textContent = "Höchstalter (EAS)";
+      } else if (lc.outZero && age >= lc.outZero) {
+        const malus = Math.ceil((age - lc.tooOld) / lc.step);
+        fertText = `${Math.max(0, 100 - malus)} % (Output = 0!)`;
+        badge.className = "badge-warn"; badge.textContent = "Kein Output mehr!";
+      } else if (age > lc.tooOld) {
+        const malus = Math.ceil((age - lc.tooOld) / lc.step);
+        fertText = `${Math.max(0, 100 - malus)} % (-${malus} % Alter)`;
+        badge.className = "badge-std"; badge.textContent = "Altersmalus (EAS)";
+      } else {
+        fertText = "100 % fruchtbar";
+        badge.className = "badge-ok"; badge.textContent = "Top-Phase";
+      }
+      document.getElementById("lcFert").textContent = fertText;
+      document.getElementById("lcAdvice").textContent = lc.advice;
+
+      // Build clean SVG Chart
+      const W = 560, H = 200, padL = 12, padR = 12, padT = 16, padB = 24;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xOf = m => padL + (m / lc.maxAge) * plotW;
+
+      const maxSell = Math.max(1, ...lc.sell.map(p => p[1] * sellScale));
+      const maxOut  = lc.out.length ? Math.max(1, ...lc.out.map(p => p[1])) : 1;
+      const maxFood = Math.max(1, ...lc.food.map(p => p[1]));
+
+      function buildPath(pts, maxV, scale = 1) {
+        if (!pts || pts.length === 0) return "";
+        const steps = 60;
+        let d = "";
+        for (let i = 0; i <= steps; i++) {
+          const m = (i / steps) * lc.maxAge;
+          const v = sampleCurve(pts, m) * scale;
+          const x = xOf(m).toFixed(1);
+          const y = (padT + plotH - (v / maxV) * plotH).toFixed(1);
+          d += (i === 0 ? `M${x},${y}` : ` L${x},${y}`);
+        }
+        return d;
+      }
+
+      document.getElementById("lgOutWrap").style.display = lc.out.length ? "inline" : "none";
+      if (lc.out.length) document.getElementById("lgOutLbl").textContent = `${lc.outUnit} / Mon.`;
+
+      const sellPath = buildPath(lc.sell, maxSell, sellScale);
+      const outPath  = lc.out.length ? buildPath(lc.out, maxOut, (lc.isMilk && easOn) ? 0.75 : 1) : "";
+      const foodPath = buildPath(lc.food, maxFood, 1);
+      const curX = xOf(age).toFixed(1);
+
+      const ticks = [0, Math.round(lc.maxAge * 0.25), Math.round(lc.maxAge * 0.5), Math.round(lc.maxAge * 0.75), lc.maxAge];
+      const markers = [
+        { m: lc.reproMin, lbl: `Zucht ${lc.reproMin}m`, col: "#9ca3af" },
+        { m: lc.peakAge,  lbl: `Peak ${lc.peakAge}m`,   col: "#22c55e" },
+        ...(lc.outZero ? [{ m: lc.outZero, lbl: `0 L (${lc.outZero}m)`, col: "#f87171" }] : [])
+      ];
+
+      document.getElementById("lcChartWrap").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#2c3242" stroke-width="1"/>
+          <line x1="${padL}" y1="${padT + plotH * 0.5}" x2="${W - padR}" y2="${padT + plotH * 0.5}" stroke="#2c3242" stroke-dasharray="3 3" stroke-width="1"/>
+          ${markers.map(mk => `
+            <line x1="${xOf(mk.m).toFixed(1)}" y1="${padT}" x2="${xOf(mk.m).toFixed(1)}" y2="${padT + plotH}" stroke="${mk.col}" stroke-opacity="0.45" stroke-dasharray="3 3" stroke-width="1"/>
+            <text x="${Math.min(W - 55, Math.max(padL + 2, xOf(mk.m) + 3)).toFixed(1)}" y="${padT + 10}" fill="${mk.col}" font-size="9.5" font-family="Consolas,monospace">${mk.lbl}</text>
+          `).join("")}
+          <path d="${foodPath}" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.85"/>
+          ${outPath ? `<path d="${outPath}" fill="none" stroke="#60a5fa" stroke-width="2.2"/>` : ""}
+          <path d="${sellPath}" fill="none" stroke="#22c55e" stroke-width="2.4"/>
+          <line x1="${curX}" y1="${padT}" x2="${curX}" y2="${padT + plotH}" stroke="#f87171" stroke-width="1.8"/>
+          ${ticks.map(t => `<text x="${xOf(t).toFixed(1)}" y="${H - 6}" fill="#9ca3af" font-size="10" text-anchor="${t === 0 ? 'start' : (t === lc.maxAge ? 'end' : 'middle')}" font-family="Consolas,monospace">${t}m</text>`).join("")}
+        </svg>
+      `;
+    }
+
+    // Build EAS Lactation mini-bars (Month 0..19)
+    const LACT_CURVE = [1.0,1.1,1.2,1.15,1.1,1.05,1.0,0.95,0.9,0.85,0.8,0.75,0.7,0.6,0.5,0.4,0.3,0.2,0.1,0.0];
+    document.getElementById("lactBars").innerHTML = LACT_CURVE.map((v, m) => {
+      const h = Math.round((v / 1.2) * 100);
+      const col = v >= 1.1 ? "#22c55e" : (v >= 0.7 ? "#60a5fa" : (v > 0 ? "#f59e0b" : "#f87171"));
+      return `<div class="lact-col" title="Monat ${m}: ${Math.round(v * 100)} % Milch">
+        <div class="lact-bar" style="height:${Math.max(3, h)}%; background:${col};"></div>
+        <div class="lact-lbl">${m % 3 === 0 || m === 19 ? m : ""}</div>
+      </div>`;
+    }).join("");
+
+    // Build Lifecycle Milestones Table
+    document.getElementById("milestoneBody").innerHTML = LIFECYCLE.map(lc => `
+      <tr style="cursor:pointer;" onclick="document.querySelector('[data-lc=${lc.key}]').click()">
+        <td><strong>${lc.label}</strong></td>
+        <td class="mono">${lc.reproMin}m</td>
+        <td class="mono val-pos">${lc.peakAge}m</td>
+        <td class="mono">${lc.tooOld}m <span style="color:var(--muted);">(-1%/${lc.step}m)</span></td>
+        <td class="mono ${lc.outZero ? 'val-warn' : ''}">${lc.outZero ? lc.outZero + 'm' : '—'}</td>
+        <td class="mono">${lc.maxAge}m</td>
+      </tr>
+    `).join("");
+
+    document.getElementById("ageSlider").addEventListener("input", renderLifecycle);
+    buildLcTabs();
+    renderLifecycle();
+
+    // =========================================================================
+    // INTERAKTIVER FUTTER-, FLÄCHEN- & OUTPUT-RECHNER
+    // =========================================================================
+    let fcMonths = 12;
+    const fcSel = document.getElementById("fcAnimal");
+    fcSel.innerHTML = ANIMALS.filter(a => a.name !== "Hähne").map((a, idx) =>
+      `<option value="${idx}">${a.icon} ${a.name} (${a.foodM} L/Mon.)</option>`
+    ).join("");
+
+    function renderFeedCalc() {
+      const list = ANIMALS.filter(a => a.name !== "Hähne");
+      const a = list[parseInt(fcSel.value, 10) || 0];
+      const count = Math.max(1, parseInt(document.getElementById("fcCount").value, 10) || 1);
+      const easOn = document.getElementById("easToggle").checked;
+
+      const totalFood = a.foodM * count * fcMonths;
+      const totalStraw = a.strawM * count * fcMonths;
+      const totalWater = a.waterM * count * fcMonths;
+      const totalManure = a.manureM * count * fcMonths;
+      const totalSlurry = a.slurryM * count * fcMonths;
+      const totalCost = totalFood * a.feedPriceL * diffMult;
+
+      let outEffM = a.outM;
+      if (a.isMilk && easOn) outEffM *= 0.75;
+      const totalOut = outEffM * count * fcMonths;
+
+      document.getElementById("fcFood").textContent = `${Math.round(totalFood).toLocaleString("de-DE")} L`;
+      document.getElementById("fcFoodSub").textContent = `${count} × ${a.foodM} L × ${fcMonths} Mon.`;
+      document.getElementById("fcStraw").textContent = `${Math.round(totalStraw).toLocaleString("de-DE")} L Stroh`;
+      document.getElementById("fcWaterSub").textContent = totalWater > 0 ? `Wasser: ${Math.round(totalWater).toLocaleString("de-DE")} L` : "Kein Wasser nötig";
+      document.getElementById("fcManure").textContent = `${Math.round(totalManure).toLocaleString("de-DE")} L Mist`;
+      document.getElementById("fcSlurrySub").textContent = totalSlurry > 0 ? `Gülle: ${Math.round(totalSlurry).toLocaleString("de-DE")} L` : "Keine Gülle";
+      document.getElementById("fcOut").textContent = totalOut > 0 ? `${Math.round(totalOut).toLocaleString("de-DE")} L ${a.outLabel}` : a.outLabel;
+      document.getElementById("fcCostSub").textContent = `Futterwert ca. ${fmtEur(totalCost)}`;
+
+      // Exact feed breakdown & Geistal hectare estimate
+      let mixHtml = "";
+      if (a.name === "Milchkühe" || a.name === "Wasserbüffel") {
+        const sil = Math.round(totalFood * 0.50), hay = Math.round(totalFood * 0.35), str = Math.round(totalFood * 0.15);
+        const haSil = (sil / 141700).toFixed(2), haHay = (hay / 255600).toFixed(2);
+        mixHtml = `<strong>TMR-Empfehlung (100 % Milch):</strong> ~<strong>${sil.toLocaleString("de-DE")} L Silage</strong> (~${haSil} ha Silomais) + <strong>${hay.toLocaleString("de-DE")} L Heu</strong> (~${haHay} ha Grünland) + <strong>${str.toLocaleString("de-DE")} L Stroh</strong> (optional bis 7 % Mineralfutter/Getreide).`;
+      } else if (a.name === "Mastrinder" || a.name === "Brahman-Rind") {
+        const haHay = (totalFood / 255600).toFixed(2);
+        mixHtml = `<strong>Heu-Empfehlung (spart ~36 % ggü. TMR!):</strong> <strong>${Math.round(totalFood).toLocaleString("de-DE")} L Klee-/Luzerne-Heu (80 %)</strong> oder Gras-Heu (70 %) ≈ <strong>~${haHay} ha Grünland</strong> (bei 3 Schnitten/Jahr).`;
+      } else if (a.name === "Schweine") {
+        const m50 = Math.round(totalFood * 0.50), g25 = Math.round(totalFood * 0.25), p20 = Math.round(totalFood * 0.20), r05 = Math.round(totalFood * 0.05);
+        mixHtml = `<strong>Schweine-Ration (Parallel, 100 %):</strong> <strong>${m50.toLocaleString("de-DE")} L</strong> Mais/Triticale/CCM (50 %) · <strong>${g25.toLocaleString("de-DE")} L</strong> Getreide (25 %) · <strong>${p20.toLocaleString("de-DE")} L</strong> Soja/Raps/Sonnenbl. (20 %) · <strong>${r05.toLocaleString("de-DE")} L</strong> Kartoffeln/Rüben/Karotten (5 %).`;
+      } else if (a.name === "Wollschafe" || a.name === "Milchziegen") {
+        const ha = (totalFood / 255600).toFixed(2);
+        mixHtml = `<strong>Grundfutter (100 %):</strong> <strong>${Math.round(totalFood).toLocaleString("de-DE")} L</strong> Gras, Heu, Klee oder Luzerne ≈ <strong>~${ha} ha Grünland</strong> (3 Schnitte/Jahr).`;
+      } else if (a.name === "Legehennen" || a.name === "Enten") {
+        const ha = (totalFood / 23439).toFixed(2);
+        mixHtml = `<strong>Geflügelfutter (100 %):</strong> <strong>${Math.round(totalFood).toLocaleString("de-DE")} L</strong> Weizen/Gerste/Mais/Sorghum ≈ <strong>~${ha} ha Winterweizen</strong> (alternativ Gras/Klee für 80 %).`;
+      } else if (a.name === "Pferde") {
+        const oat = Math.round(totalFood * 0.25), hay = Math.round(totalFood * 0.75), car = Math.round(totalFood * 0.05);
+        mixHtml = `<strong>Pferde-Ration (Parallel):</strong> <strong>${oat.toLocaleString("de-DE")} L Hafer/Sorghum</strong> (25 %) + <strong>${hay.toLocaleString("de-DE")} L Heu/Gras/Klee</strong> (75 %) + optional <strong>${car.toLocaleString("de-DE")} L Karotten/Rote Bete</strong> (+5 %).`;
+      } else if (a.name === "Kaninchen") {
+        const h70 = Math.round(totalFood * 0.70), c20 = Math.round(totalFood * 0.20), ap10 = Math.round(totalFood * 0.10);
+        mixHtml = `<strong>Kaninchen-Ration (Geistal):</strong> <strong>${h70.toLocaleString("de-DE")} L Klee-/Luzerne-Heu</strong> (70 %) · <strong>${c20.toLocaleString("de-DE")} L Karotten/Salat</strong> (20 %) · <strong>${ap10.toLocaleString("de-DE")} L Äpfel/Erdbeeren/Tomaten</strong> (10 %).`;
+      }
+      document.getElementById("fcMix").innerHTML = mixHtml;
+    }
+
+    fcSel.addEventListener("change", renderFeedCalc);
+    document.getElementById("fcCount").addEventListener("input", renderFeedCalc);
+    document.querySelectorAll("#fcPeriodGroup .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        fcMonths = parseInt(btn.dataset.months, 10);
+        document.querySelectorAll("#fcPeriodGroup .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderFeedCalc();
+      });
+    });
+    // Also re-sync lifecycle & feed calc when top difficulty or BE mode switches
+    document.querySelectorAll("#diffGroup .seg-btn, #modeGroup .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => { renderLifecycle(); renderFeedCalc(); });
+    });
+    renderFeedCalc();
   </script>
 </body>
 </html>
