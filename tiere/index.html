@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiere, Futter &amp; Stallkosten — Chaostrupp-FS25</title>
+  <meta name="description" content="Alle Tierarten auf der Geistal mit Kosten, Erlös, Futterverbrauch, Futtergruppen, Balanced Economy, Balanced Prices (Stallplatzkosten) &amp; Enhanced Animal System (EAS)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Chaostrupp-FS25 — Tiere, Futter &amp; Stallkosten (Geistal)" />
+  <meta property="og:description" content="Kompletter Tier-Guide für unseren Geistal-Server (Schwer): Kauf/Verkauf, Futterverbrauch, Futtergruppen, Stallplatz-Amortisation &amp; Balanced-Economy-Check." />
+  <meta property="og:image" content="https://lordakder.github.io/Chaostrupp-FS25/assets/preview-pf.png" />
+  <meta name="theme-color" content="#3b82f6" />
+  <link rel="stylesheet" href="../assets/theme.css" />
+  <style>
+    .header-flex { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .header-title { margin: 8px 0 6px; font-size: clamp(19px, 2.5vw, 24px); font-weight: 800; display: flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
+    .title-ico { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; background: rgba(59,130,246,0.16); color: var(--primary); flex-shrink: 0; }
+    .header-sub { margin: 0; font-size: 13px; color: var(--muted); max-width: 820px; }
+
+    .sec-title { margin: 0 0 12px; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 1100px) { .grid-6 { grid-template-columns: repeat(3, 1fr); } .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 680px) { .grid-6 { grid-template-columns: repeat(2, 1fr); } .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+    .barn-card {
+      background: var(--content); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .barn-name { font-size: 12px; font-weight: 700; color: var(--fg); display: flex; align-items: center; gap: 6px; }
+    .barn-price { font-family: Consolas, monospace; font-size: 16px; font-weight: 800; color: var(--link); }
+    .barn-sub { font-size: 11px; color: var(--muted); }
+
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .seg-group { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--content); padding: 4px; border-radius: 9px; border: 1px solid var(--border); }
+    .seg-btn {
+      padding: 5px 10px; border: none; border-radius: 6px; font-size: 12px; font-weight: 600;
+      cursor: pointer; background: transparent; color: var(--muted); transition: all 0.15s;
+    }
+    .seg-btn.active { background: var(--primary); color: var(--primary-fg); }
+    .seg-btn:hover:not(.active) { color: var(--fg); }
+
+    .cat-tabs { display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 2px; }
+    .cat-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border: none; border-radius: 8px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      background: var(--secondary); color: var(--fg); transition: opacity 0.15s;
+    }
+    .cat-btn:hover { opacity: 0.85; }
+    .cat-btn.active { background: var(--primary); color: var(--primary-fg); }
+
+    .chk-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; }
+    .chk-label input { accent-color: var(--primary); }
+
+    .table-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+    thead tr { background: var(--content); border-bottom: 1px solid var(--border); }
+    th { padding: 11px 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    th .th-sub { font-size: 10.5px; font-weight: 400; margin-top: 2px; }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(30, 34, 45, 0.65); }
+    td { padding: 10px; vertical-align: top; }
+
+    .animal-cell { display: flex; align-items: flex-start; gap: 10px; min-width: 195px; }
+    .animal-ico {
+      width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--content); display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 16px;
+    }
+    .a-name { font-weight: 700; font-size: 12.5px; color: var(--fg); }
+    .a-breeds { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .a-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+
+    .badge-mod { padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: var(--primary); color: #fff; }
+    .badge-warn { padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: rgba(245,158,11,0.2); color: var(--warning); border: 1px solid rgba(245,158,11,0.4); }
+    .badge-ok { padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: rgba(34,197,94,0.16); color: var(--success); }
+    .badge-std { padding: 1px 6px; border-radius: 4px; font-size: 10px; background: var(--secondary); color: var(--muted); }
+
+    .mono { font-family: Consolas, monospace; }
+    .val-pos { color: var(--success); font-weight: 700; }
+    .val-warn { color: var(--warning); font-weight: 700; }
+    .val-neg { color: #f87171; font-weight: 700; }
+    .sub-line { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+    /* Food Cards */
+    .food-card {
+      background: var(--content); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .food-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .food-title { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 7px; }
+    .food-mode { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: var(--secondary); color: var(--link); }
+    .food-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); font-size: 11.5px; }
+    .food-pct { font-family: Consolas, monospace; font-weight: 700; color: var(--success); shrink: 0; white-space: nowrap; }
+    .food-items { color: var(--muted); }
+    .food-items strong { color: var(--fg); }
+
+    /* Audit Cards */
+    .audit-card {
+      background: var(--content); border-left: 3px solid var(--warning);
+      border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 14px; font-size: 12px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .audit-card.ok { border-left-color: var(--success); }
+    .audit-card.err { border-left-color: #f87171; }
+    .audit-title { font-weight: 700; color: var(--fg); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .audit-fix {
+      margin-top: 4px; padding: 6px 8px; border-radius: 6px;
+      background: rgba(59,130,246,0.12); color: #93c5fd; font-size: 11.5px;
+    }
+  </style>
+</head>
+<body>
+  <div id="site-nav" data-base="../" data-active="tiere"></div>
+
+  <main class="page-wrap">
+    <!-- Header -->
+    <header class="card header-flex">
+      <div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span class="pill">Geistal v1.5.1.0</span>
+          <span class="pill">Wirtschaft: Schwer</span>
+          <span class="pill">Balanced Economy (Map-Neutral)</span>
+          <span class="pill">Balanced Prices</span>
+          <span class="pill">Enhanced Animal System</span>
+        </div>
+        <h1 class="header-title">
+          <span class="title-ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4z"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></svg>
+          </span>
+          Tiere, Futterverbrauch, Erlös &amp; Stallkosten
+        </h1>
+        <p class="header-sub">
+          Vollständige Auswertung unserer Server-Mods (<code>animals.xml</code>, <code>animalFood.xml</code>, <code>BalancedEconomy</code>, <code>BalancedPrices</code>, <code>EAS</code> &amp; <code>AdvancedSilageTypes</code>) — inkl. <strong>Balancing-Audit &amp; Fix-Empfehlungen</strong>.
+        </p>
+      </div>
+      <div class="no-print">
+        <button onclick="window.print()" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Als Poster drucken / PDF
+        </button>
+      </div>
+    </header>
+
+    <!-- BalancedPrices Stallplatz-Kosten -->
+    <section class="card print-break-avoid">
+      <h2 class="sec-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+        Stallplatz-Kosten pro Tier (Balanced Prices Referenzwerte)
+      </h2>
+      <div class="grid-6">
+        <div class="barn-card">
+          <div class="barn-name">🐄 Rinder (Gülle)</div>
+          <div class="barn-price">5.300 €</div>
+          <div class="barn-sub">pro Platz · +200k € Roboter</div>
+        </div>
+        <div class="barn-card">
+          <div class="barn-name">🐂 Rinder (Basis)</div>
+          <div class="barn-price">2.140 €</div>
+          <div class="barn-sub">pro Platz (ohne Gülle)</div>
+        </div>
+        <div class="barn-card">
+          <div class="barn-name">🐎 Pferde</div>
+          <div class="barn-price">7.400 €</div>
+          <div class="barn-sub">pro Platz · höchster Invest</div>
+        </div>
+        <div class="barn-card">
+          <div class="barn-name">🐑 Schafe / Ziegen</div>
+          <div class="barn-price">1.640 €</div>
+          <div class="barn-sub">pro Platz</div>
+        </div>
+        <div class="barn-card">
+          <div class="barn-name">🐖 Schweine</div>
+          <div class="barn-price">1.000 €</div>
+          <div class="barn-sub">pro Platz</div>
+        </div>
+        <div class="barn-card">
+          <div class="barn-name">🐔 Hühner / Enten</div>
+          <div class="barn-price">285 €</div>
+          <div class="barn-sub">pro Platz · Kaninchen: unbal.</div>
+        </div>
+      </div>
+      <p style="margin:10px 0 0; font-size:11.5px; color:var(--muted);">
+        <strong>Mengenrabatt (BalancedPrices):</strong> Ställe mit mehr als 120 Tieren bekommen automatisch bis zu <strong>-35 %</strong> Preisnachlass pro Platz (ab 620 Tieren). Ställe mit &lt; 6 Tieren (Kälberiglus) sowie <strong>Kaninchenställe</strong> werden von BalancedPrices ignoriert. Toleranzband: ±25 %.
+      </p>
+    </section>
+
+    <!-- Interactive Simulator Controls -->
+    <section class="card no-print">
+      <div class="controls-row">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+          <div>
+            <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Wirtschaftsschwierigkeit</div>
+            <div class="seg-group" id="diffGroup">
+              <button class="seg-btn active" data-diff="1.0">Schwer (1,0×)</button>
+              <button class="seg-btn" data-diff="1.8">Normal (1,8×)</button>
+              <button class="seg-btn" data-diff="3.0">Einfach (3,0×)</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Preis-Berechnung</div>
+            <div class="seg-group" id="modeGroup">
+              <button class="seg-btn active" data-mode="be">Balanced Economy (Map-Neutral 100%)</button>
+              <button class="seg-btn" data-mode="orig">Geistal Original (ohne BE)</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:14px;">
+          <label class="chk-label">
+            <input id="easToggle" type="checkbox" checked />
+            <span>EAS aktiv (0,75× Laktation &amp; Wurfgrößen)</span>
+          </label>
+        </div>
+      </div>
+      <div class="cat-tabs" id="catTabs" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+        <button data-cat="all" class="cat-btn active">Alle Tiere (12)</button>
+        <button data-cat="cattle" class="cat-btn">🐄 Rinder &amp; Büffel</button>
+        <button data-cat="pig" class="cat-btn">🐖 Schweine</button>
+        <button data-cat="sheep" class="cat-btn">🐑 Schafe &amp; Ziegen</button>
+        <button data-cat="poultry" class="cat-btn">🐔 Hühner &amp; Enten</button>
+        <button data-cat="other" class="cat-btn">🐎 Pferde &amp; Kaninchen</button>
+      </div>
+    </section>
+
+    <!-- Master Animal Table -->
+    <section class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Tierart &amp; Rassen</th>
+              <th>Kauf / Verkauf (Peak)<div class="th-sub">Tierwert (unabhängig v. Schw.)</div></th>
+              <th>Bedarf / Monat<div class="th-sub">Erwachsenes Tier</div></th>
+              <th>Output / Monat<div class="th-sub">inkl. Mist / Gülle</div></th>
+              <th>Jahres-Bilanz / Tier<div class="th-sub">Erlös · Futter · Netto</div></th>
+              <th>Stallplatz &amp; ROI<div class="th-sub">Amortisation (Jahre)</div></th>
+              <th>EAS &amp; Praxis-Hinweis</th>
+            </tr>
+          </thead>
+          <tbody id="animalTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Verwendbares Futter (animalFood.xml) -->
+    <section class="card print-break-avoid">
+      <h2 class="sec-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round"><path d="M12 22V6"/><path d="M12 17c-3-1-5-3-5-6 3 0 5 2 5 6z"/><path d="M12 17c3-1 5-3 5-6-3 0-5 2-5 6z"/></svg>
+        Verwendbares Futter auf der Geistal (inkl. Advanced Silage Types)
+      </h2>
+      <div class="grid-3">
+        <!-- Cows -->
+        <div class="food-card">
+          <div class="food-head">
+            <div class="food-title">🐄 Kühe, Mastrinder &amp; Büffel</div>
+            <span class="food-mode">SERIELL</span>
+          </div>
+          <div class="food-row"><span class="food-pct">100 %</span><div class="food-items"><strong>TMR (Mischration)</strong></div></div>
+          <div class="food-row"><span class="food-pct" style="color:var(--link);">80 %</span><div class="food-items"><strong>Klee-Heu, Luzerne-Heu</strong>, CCM</div></div>
+          <div class="food-row"><span class="food-pct" style="color:var(--warning);">70 %</span><div class="food-items"><strong>Gras-Heu, Silage</strong>, Klee-Silage, Luzerne-Silage</div></div>
+          <div class="food-row"><span class="food-pct" style="color:var(--muted);">50 %</span><div class="food-items">Klee Frisch, Luzerne Frisch</div></div>
+          <div class="food-row"><span class="food-pct" style="color:var(--muted);">40 %</span><div class="food-items">Gras Frisch</div></div>
+          <div class="sub-line" style="padding-top:6px; border-top:1px dashed var(--border);">
+            <strong>Geistal TMR-Rezept:</strong> Heu (Gras/Klee/Luzerne) <strong>20–75 %</strong> · Silage (Mais/Gras/Klee/Luzerne/CCM) <strong>20–75 %</strong> · Stroh <strong>0–30 %</strong> · Mineralfutter <em>oder Getreide/Schrot</em> <strong>0–7 %</strong>!
+          </div>
+        </div>
+
+        <!-- Pigs -->
+        <div class="food-card">
+          <div class="food-head">
+            <div class="food-title">🐖 Schweine</div>
+            <span class="food-mode">PARALLEL</span>
+          </div>
+          <div class="food-row"><span class="food-pct">50 %</span><div class="food-items"><strong>Basis:</strong> Körnermais, Sorghum, <strong>Triticale</strong>, CCM</div></div>
+          <div class="food-row"><span class="food-pct">25 %</span><div class="food-items"><strong>Getreide:</strong> Weizen, Gerste, <strong>Roggen, Dinkel, Wintergetreide</strong>, Getreideschrot</div></div>
+          <div class="food-row"><span class="food-pct">20 %</span><div class="food-items"><strong>Protein:</strong> Soja, Raps, Sonnenblume, Proteinschrot</div></div>
+          <div class="food-row"><span class="food-pct">5 %</span><div class="food-items"><strong>Wurzeln:</strong> Kartoffeln, Zuckerrüben, Karotten, Pastinaken, Rote Bete</div></div>
+          <div class="sub-line" style="padding-top:6px; border-top:1px dashed var(--border);">
+            <em>Parallel = alle 4 Gruppen gleichzeitig nötig für 100 % Gesundheit/Produktivität (oder Fertig-Schweinefutter).</em>
+          </div>
+        </div>
+
+        <!-- Sheep & Goats -->
+        <div class="food-card">
+          <div class="food-head">
+            <div class="food-title">🐑 Schafe &amp; Ziegen</div>
+            <span class="food-mode">SERIELL</span>
+          </div>
+          <div class="food-row"><span class="food-pct">100 %</span><div class="food-items"><strong>Gras, Heu, Klee (frisch/Heu), Luzerne (frisch/Heu)</strong></div></div>
+          <div class="sub-line" style="padding-top:6px; border-top:1px dashed var(--border);">
+            Alle 6 Grundfutter geben volle 100 % Effektivität! Kein Silage- oder Kraftfutter nötig.
+          </div>
+        </div>
+
+        <!-- Chickens & Ducks -->
+        <div class="food-card">
+          <div class="food-head">
+            <div class="food-title">🐔 Hühner &amp; Enten</div>
+            <span class="food-mode">SERIELL</span>
+          </div>
+          <div class="food-row"><span class="food-pct">100 %</span><div class="food-items"><strong>Weizen, Gerste, Winterweizen, Wintergerste, Sorghum, Körnermais</strong>, Getreide-/Proteinschrot</div></div>
+          <div class="food-row"><span class="food-pct" style="color:var(--link);">80 %</span><div class="food-items">Gras Frisch, Klee Frisch</div></div>
+          <div class="sub-line" style="padding-top:6px; border-top:1px dashed var(--border);">
+            Achtung: Auf der Geistal brauchen Hühner &amp; Enten auch <strong>Stroh &amp; Wasser</strong> (und produzieren Mist)!
+          </div>
+        </div>
+
+        <!-- Horses -->
+        <div class="food-card">
+          <div class="food-head">
+            <div class="food-title">🐎 Pferde</div>
+            <span class="food-mode">PARALLEL</span>
+          </div>
+          <div class="food-row"><span class="food-pct">60 %</span><div class="food-items"><strong>Kraftfutter (25 % Menge):</strong> Hafer, Sorghum</div></div>
+          <div class="food-row"><span class="food-pct">40 %</span><div class="food-items"><strong>Raufutter (75 % Menge):</strong> Heu, Gras, Klee/Luzerne (frisch/Heu)</div></div>
+          <div class="food-row"><span class="food-pct" style="color:var(--link);">+5 %</span><div class="food-items"><strong>Bonus (5 % Menge):</strong> Karotten, Pastinaken, Rote Bete</div></div>
+        </div>
+
+        <!-- Rabbits -->
+        <div class="food-card">
+          <div class="food-head">
+            <div class="food-title">🐇 Kaninchen (Geistal Mod)</div>
+            <span class="food-mode">SERIELL*</span>
+          </div>
+          <div class="food-row"><span class="food-pct">70 %</span><div class="food-items"><strong>Klee-Heu, Luzerne-Heu</strong> (getrocknet!)</div></div>
+          <div class="food-row"><span class="food-pct" style="color:var(--link);">20 %</span><div class="food-items">Karotten, Salat</div></div>
+          <div class="food-row"><span class="food-pct" style="color:var(--warning);">10 %</span><div class="food-items"><strong>Äpfel (Geistal)</strong>, Erdbeeren, Tomaten</div></div>
+          <div class="sub-line" style="padding-top:6px; border-top:1px dashed var(--border);">
+            Brauchen Stroh, aber <strong>kein Wasser</strong> und erzeugen keinen Mist.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Balancing Audit Section -->
+    <section class="card print-break-avoid">
+      <h2 class="sec-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Balancing-Status: Geprüft &amp; Aktiv auf unserem Server
+      </h2>
+      <div class="grid-2">
+        <div class="audit-card ok">
+          <div class="audit-title">1. Enten &amp; Eierpreis (Balanced Economy Update) <span class="badge-ok">✓ BEHOBEN</span></div>
+          <div style="color:var(--muted);">
+            <code>BalancedEconomy</code> erkennt Enten jetzt als Zweinutzungsgeflügel (<code>isDualPurposeFowl</code>) und behält ihren <strong>300 € Verkaufspreis</strong> (ab 3m) bei. Gleichzeitig wird der <code>EGG</code>-Preis nur noch an spezialisierten Legehennen (25 L/m) verankert → <strong>~455 €/1.000 L</strong> (Schwer) statt +30 % Verzerrung!
+          </div>
+        </div>
+
+        <div class="audit-card ok">
+          <div class="audit-title">2. Schweine + EAS &amp; Zuchttiere (Hähne / Rammler) <span class="badge-ok">✓ BEHOBEN</span></div>
+          <div style="color:var(--muted);">
+            Mit aktivem <strong>EAS</strong> (8–12 Ferkel/Wurf) nutzt <code>BalancedEconomy</code> jetzt das straffere <code>haEq = 0,085</code> ohne Kauf-Offset &amp; skaliert die komplette Schweine-Preiskurve gleichmäßig (Peak ~<strong>1.080 €</strong>). Geistal-<strong>Hähne</strong> (50 €) und <strong>Rammler</strong> (80 €) bleiben sauber auf Originalniveau.
+          </div>
+        </div>
+
+        <div class="audit-card">
+          <div class="audit-title">3. Geistal-Tipp: Mastrinder (975 L/m ab 28m!) <span class="badge-warn">SPIEL-TIPP</span></div>
+          <div style="color:var(--muted);">
+            Auf der Geistal fressen Mastrinder (Angus, Limousin, Highland, Brahman) ab 28 Monaten gigantische <strong>975 L/Monat</strong>, erreichen ihren Verkaufs-Peak aber schon bei <strong>20m</strong> (Brahman 24m). Unbedingt rechtzeitig beim Peak verkaufen!
+          </div>
+        </div>
+
+        <div class="audit-card">
+          <div class="audit-title">4. Stallkosten-Hinweis: Kaninchenställe <span class="badge-std">BALANCED PRICES</span></div>
+          <div style="color:var(--muted);">
+            <code>BalancedPrices</code> normiert alle Rinder-, Schweine-, Schaf/Ziegen-, Hühner- &amp; Pferdeställe (inkl. Mengenrabatt bis -35 % ab &gt;120 Tieren). <strong>Kaninchenställe</strong> (Geistal Mod) haben keine eigene Gruppe und behalten ihren Map-Originalpreis.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/nav.js"></script>
+  <script>
+    // Exakte Werte aus FS25_Geistal/mapGT/config/animals.xml, fillTypes.xml,
+    // FS25_BalancedEconomy & FS25_BalancedPrices
+    // Basis-Preise (Schwer = 1.0x): MILK 0.70, BUFFALOMILK 3.50, GOATMILK 2.82, WOOL 0.94, EGG 1.12
+    // Futter-Basispreise (Schwer): TMR ~0.088/L (50% Silage 0.121 + 35% Heu 0.056 + 15% Stroh 0.041),
+    // Schwein ~0.406/L, Schaf ~0.052/L, Huhn ~0.337/L, Pferd ~0.342/L, Kaninchen ~0.145/L
+    const BASE_MARGIN_HA = 4500; // Map-Neutral Referenz (Schwer)
+    const ANIMAL_BONUS = 1.30;   // 130% Standard
+
+    const ANIMALS = [
+      {
+        name: "Milchkühe", breeds: "Holstein, Braunvieh", icon: "🐄", cat: "cattle", mod: false,
+        buyYoung: 200, buyAdult: 2700, sellPeakOrig: 2800, sellPeakBE: 2450, peakAge: 60,
+        foodM: 350, strawM: 190, waterM: 115,
+        outLabel: "Milch", outUnit: "L", outM: 320, isMilk: true, manureM: 400, slurryM: 500,
+        prodPriceOrig: 0.70, prodPriceBE_EAS: 0.76, prodPriceBE_NOEAS: 0.59,
+        feedPriceL: 0.088, barnSlot: 5300, barnLabel: "5.300 € (Gülle)",
+        repro: "Ab 16m · 10m Tragezeit · 1 Kalb (98%)",
+        note: "Milch erst ab 24m (Peak 60–72m). Mit EAS 2 Monate vor Geburt trocken → regelmäßiges Kalben nötig!",
+        status: "ok"
+      },
+      {
+        name: "Mastrinder", breeds: "Angus, Limousin, Highland", icon: "🐂", cat: "cattle", mod: false,
+        buyYoung: 300, buyAdult: 4000, sellPeakOrig: 4500, sellPeakBE: 3550, peakAge: 20,
+        foodM: 600, foodMaxM: 975, strawM: 300, waterM: 115,
+        outLabel: "Schlachtverkauf (20m)", outUnit: "", outM: 0, isMilk: false, manureM: 600, slurryM: 500,
+        prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
+        feedPriceL: 0.088, barnSlot: 2140, barnLabel: "2.140 € (Basis)",
+        repro: "Ab 16m · 10m Tragezeit · 1 Kalb",
+        note: "ACHTUNG: Frisst ab 28m 975 L/Monat! Unbedingt beim Peak mit 20 Monaten verkaufen (fressen bis dahin Ø ~450–600 L).",
+        status: "warn"
+      },
+      {
+        name: "Brahman-Rind", breeds: "Brahman (DLC / Geistal)", icon: "🐃", cat: "cattle", mod: true,
+        buyYoung: 300, buyAdult: 4300, sellPeakOrig: 5500, sellPeakBE: 4100, peakAge: 24,
+        foodM: 650, foodMaxM: 975, strawM: 300, waterM: 115,
+        outLabel: "Schlachtverkauf (24m)", outUnit: "", outM: 0, isMilk: false, manureM: 600, slurryM: 500,
+        prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
+        feedPriceL: 0.088, barnSlot: 2140, barnLabel: "2.140 € (Basis)",
+        repro: "Ab 18m · 10m Tragezeit · 1 Kalb",
+        note: "Höherer Verkaufs-Peak als Angus (5.500 € bei 24m orig.), aber ab 28m ebenfalls 975 L/m Futterverbrauch!",
+        status: "warn"
+      },
+      {
+        name: "Wasserbüffel", breeds: "Wasserbüffel", icon: "🐃", cat: "cattle", mod: false,
+        buyYoung: 200, buyAdult: 1500, sellPeakOrig: 2000, sellPeakBE: 2000, peakAge: 60,
+        foodM: 700, strawM: 190, waterM: 115,
+        outLabel: "Büffelmilch", outUnit: "L", outM: 60, isMilk: true, manureM: 380, slurryM: 500,
+        prodPriceOrig: 3.50, prodPriceBE_EAS: 4.62, prodPriceBE_NOEAS: 3.47,
+        feedPriceL: 0.088, barnSlot: 5300, barnLabel: "5.300 € (Gülle)",
+        repro: "Ab 24m · 10m Tragezeit · 1 Kalb",
+        note: "Frisst doppelt so viel wie Milchkuh (700 L/m) & gibt erst ab 25m Milch (60 L erst ab 60m!). Büffelmilch extrem wertvoll.",
+        status: "warn"
+      },
+      {
+        name: "Schweine", breeds: "Landrasse, Bentheimer, Berkshire", icon: "🐖", cat: "pig", mod: false,
+        buyYoung: 200, buyAdult: 2000, sellPeakOrig: 2500, sellPeakBE: 1080, peakAge: 12,
+        foodM: 120, strawM: 40, waterM: 30,
+        outLabel: "Mast & Ferkelzucht (12m)", outUnit: "", outM: 0, isMilk: false, manureM: 150, slurryM: 130,
+        prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
+        feedPriceL: 0.406, barnSlot: 1000, barnLabel: "1.000 €/Platz",
+        repro: "Ab 6m · 4m Tragezeit · EAS: 8–12 Ferkel!",
+        note: "BE+EAS-Fix aktiv: Strafferes haEq (0,085) & gleichmäßige Preiskurve (Peak ~1.080 €) wegen hoher EAS-Wurfgröße.",
+        status: "ok"
+      },
+      {
+        name: "Wollschafe", breeds: "Landrasse, Steinschaf, Bergschaf, Welsh", icon: "🐑", cat: "sheep", mod: false,
+        buyYoung: 100, buyAdult: 1000, sellPeakOrig: 500, sellPeakBE: 500, peakAge: 36,
+        foodM: 100, strawM: 20, waterM: 40,
+        outLabel: "Wolle", outUnit: "L", outM: 120, isMilk: false, manureM: 40, slurryM: 0,
+        prodPriceOrig: 0.94, prodPriceBE_EAS: 0.37, prodPriceBE_NOEAS: 0.37,
+        feedPriceL: 0.052, barnSlot: 1640, barnLabel: "1.640 €/Platz",
+        repro: "Ab 8m · 5m Tragezeit · EAS: 1–3 Lämmer",
+        note: "Sehr pflegeleicht (Gras/Heu = 100 %). BE senkt Rohwolle-Preis deutlich (Weiterverarbeitung zu Stoff/Kleidung lohnt!).",
+        status: "ok"
+      },
+      {
+        name: "Milchziegen", breeds: "Ziege (GOAT)", icon: "🐐", cat: "sheep", mod: false,
+        buyYoung: 150, buyAdult: 1500, sellPeakOrig: 1800, sellPeakBE: 1450, peakAge: 36,
+        foodM: 100, strawM: 40, waterM: 40,
+        outLabel: "Ziegenmilch (Paletten)", outUnit: "L", outM: 50, isMilk: true, manureM: 80, slurryM: 0,
+        prodPriceOrig: 2.82, prodPriceBE_EAS: 1.18, prodPriceBE_NOEAS: 0.89,
+        feedPriceL: 0.052, barnSlot: 1640, barnLabel: "1.640 €/Platz",
+        repro: "Ab 8m · 5m Tragezeit · EAS: Laktation!",
+        note: "Ziegenmilch erst ab 12m (Peak 36–60m). Günstigstes Futter (Gras/Heu), hoher Literpreis. Mit EAS Laktationskurve aktiv.",
+        status: "ok"
+      },
+      {
+        name: "Legehennen", breeds: "Huhn (CHICKEN)", icon: "🐔", cat: "poultry", mod: false,
+        buyYoung: 5, buyAdult: 80, sellPeakOrig: 75, sellPeakBE: 75, peakAge: 12,
+        foodM: 12, strawM: 8, waterM: 6,
+        outLabel: "Eier", outUnit: "L", outM: 25, isMilk: false, manureM: 16, slurryM: 0,
+        prodPriceOrig: 1.12, prodPriceBE_EAS: 0.455, prodPriceBE_NOEAS: 0.455,
+        feedPriceL: 0.337, barnSlot: 285, barnLabel: "285 €/Platz",
+        repro: "Ab 6m · 2m Dauer · EAS: 1–3 Küken",
+        note: "Sauber gebalanced: Eierpreis orientiert sich an Hühnern (25 L/m → ~455 €/1.000 L auf Schwer). Günstige Stallplätze!",
+        status: "ok"
+      },
+      {
+        name: "Enten", breeds: "Ente (Geistal / Susi & Wingi)", icon: "🦆", cat: "poultry", mod: true,
+        buyYoung: 15, buyAdult: 300, sellPeakOrig: 300, sellPeakBE: 300, peakAge: 3,
+        foodM: 10, strawM: 5, waterM: 1,
+        outLabel: "Eier + Verkauf (3m)", outUnit: "L", outM: 13, isMilk: false, manureM: 5, slurryM: 0,
+        prodPriceOrig: 1.12, prodPriceBE_EAS: 0.455, prodPriceBE_NOEAS: 0.455,
+        feedPriceL: 0.337, barnSlot: 285, barnLabel: "285 €/Platz",
+        repro: "Ab 6m · 4m Dauer · Im Hühnerstall",
+        note: "Zweinutzung: Halbe Eiermenge (13 L/m), dafür bleibt der starke 300 € Verkaufspreis (ab 3m) durch das BE-Update erhalten!",
+        status: "ok"
+      },
+      {
+        name: "Pferde", breeds: "8 Rassen (identische Werte)", icon: "🐎", cat: "other", mod: false,
+        buyYoung: 500, buyAdult: 5000, sellPeakOrig: 20000, sellPeakBE: 18500, peakAge: 36,
+        foodM: 800, strawM: 800, waterM: 100,
+        outLabel: "Training & Verkauf (36m)", outUnit: "", outM: 0, isMilk: false, manureM: 1600, slurryM: 0,
+        prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
+        feedPriceL: 0.342, barnSlot: 7400, barnLabel: "7.400 €/Platz",
+        repro: "Ab 22m · 11m Tragezeit · 1 Fohlen",
+        note: "Hoher Futter- & Strohbedarf (je 800 L/m) + tägliches Reiten für max. Verkaufswert (Peak bei 36m). Viel Mist (1.600 L/m)!",
+        status: "ok"
+      },
+      {
+        name: "Kaninchen", breeds: "Kaninchen (Geistal / Susi & Wingi)", icon: "🐇", cat: "other", mod: true,
+        buyYoung: 110, buyAdult: 150, sellPeakOrig: 150, sellPeakBE: 155, peakAge: 4,
+        foodM: 12, strawM: 8, waterM: 0,
+        outLabel: "Zucht & Verkauf (4m)", outUnit: "", outM: 0, isMilk: false, manureM: 0, slurryM: 0,
+        prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
+        feedPriceL: 0.145, barnSlot: 0, barnLabel: "Unbalanciert (Map)",
+        repro: "Ab 8m · 2m Dauer · Schnelle Vermehrung",
+        note: "Ideal für kleine Höfe! Kein Wasser/Mist. Peak-Verkauf bei 4m (150 €). Rammler rein optisch (in BE auf ORIGINAL setzen).",
+        status: "ok"
+      },
+      {
+        name: "Hähne", breeds: "Hahn (CHICKEN_ROOSTER)", icon: "🐓", cat: "poultry", mod: false,
+        buyYoung: 5, buyAdult: 50, sellPeakOrig: 50, sellPeakBE: 50, peakAge: 6,
+        foodM: 8, strawM: 5, waterM: 4,
+        outLabel: "Zucht-Trigger (EAS)", outUnit: "", outM: 0, isMilk: false, manureM: 10, slurryM: 0,
+        prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
+        feedPriceL: 0.337, barnSlot: 285, barnLabel: "285 €/Platz",
+        repro: "Männlich (triggert kostenlose Brut)",
+        note: "Sauber als Zuchthahn erkannt (<=80 € Grenze): Behält 50 € Originalpreis und spart die EAS-Besamungsgebühr.",
+        status: "ok"
+      }
+    ];
+
+    let diffMult = 1.0;
+    let priceMode = "be";
+    let activeCat = "all";
+
+    function fmtEur(v) {
+      return Math.round(v).toLocaleString("de-DE") + " €";
+    }
+
+    function render() {
+      const easOn = document.getElementById("easToggle").checked;
+      const filtered = ANIMALS.filter(a => activeCat === "all" || a.cat === activeCat);
+      const tbody = document.getElementById("animalTableBody");
+
+      tbody.innerHTML = filtered.map(a => {
+        const sellPeak = priceMode === "be" ? a.sellPeakBE : a.sellPeakOrig;
+        const foodCostYear = a.foodM * 12 * a.feedPriceL * diffMult;
+
+        // Calculate annual revenue
+        let revYear = 0;
+        let outPerMonthEff = a.outM;
+        let revNote = "";
+
+        if (a.outM > 0) {
+          if (a.isMilk && easOn) outPerMonthEff = a.outM * 0.75;
+          const unitP = priceMode === "be"
+            ? (easOn ? a.prodPriceBE_EAS : a.prodPriceBE_NOEAS)
+            : a.prodPriceOrig;
+          revYear = outPerMonthEff * 12 * unitP * diffMult;
+          revNote = `${Math.round(unitP * 1000 * diffMult).toLocaleString("de-DE")} €/1.000 L`;
+        } else if (a.name === "Hähne") {
+          revYear = 0;
+          revNote = "Kein direkter Erlös";
+        } else {
+          // Meat / Breeding / Horse annualised gain from young -> peak
+          const cycleY = Math.max(a.cat === "pig" || a.name === "Kaninchen" ? 0.5 : 1.0, a.peakAge / 12.0);
+          revYear = (sellPeak - a.buyYoung) / cycleY;
+          revNote = `Zyklus ${a.peakAge} Mon.`;
+        }
+
+        const netYear = revYear - foodCostYear;
+        const roiYears = (a.barnSlot > 0 && netYear > 20) ? (a.barnSlot / netYear) : null;
+
+        const statusBadge = a.status === "err"
+          ? `<span class="badge-warn">⚠ BE-Bug</span>`
+          : (a.status === "warn" ? `<span class="badge-warn">Hinweis</span>` : `<span class="badge-ok">✓ Fair</span>`);
+
+        const netClass = netYear > 50 ? "val-pos" : (netYear < 0 ? "val-neg" : "val-warn");
+        const roiText = a.barnSlot === 0
+          ? `<span class="sub-line">Map-Stallpreis</span>`
+          : (roiYears ? `<span class="mono" style="font-weight:700;">~${roiYears.toFixed(1)} J.</span>` : `<span class="val-neg">—</span>`);
+
+        return `
+          <tr>
+            <td>
+              <div class="animal-cell">
+                <span class="animal-ico">${a.icon}</span>
+                <div>
+                  <div class="a-name">${a.name}</div>
+                  <div class="a-breeds">${a.breeds}</div>
+                  <div class="a-tags">
+                    ${a.mod ? '<span class="badge-mod">★ Geistal</span>' : '<span class="badge-std">Basis</span>'}
+                    ${statusBadge}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="mono" style="font-weight:700;">${fmtEur(a.buyYoung)} → ${fmtEur(sellPeak)}</div>
+              <div class="sub-line">Erw. Kauf: ${fmtEur(a.buyAdult)} · Peak: ${a.peakAge}m</div>
+            </td>
+            <td>
+              <div class="mono"><strong>${a.foodM} L</strong> Futter${a.foodMaxM ? ` <span class="val-warn">(bis ${a.foodMaxM}!)</span>` : ""}</div>
+              <div class="sub-line">Stroh: ${a.strawM} L · Wasser: ${a.waterM} L</div>
+            </td>
+            <td>
+              <div class="mono"><strong>${a.outM > 0 ? `${Math.round(outPerMonthEff)} ${a.outUnit} ${a.outLabel}` : a.outLabel}</strong></div>
+              <div class="sub-line">${a.manureM > 0 ? `Mist: ${a.manureM} L` : "Kein Mist"}${a.slurryM > 0 ? ` · Gülle: ${a.slurryM} L` : ""}</div>
+            </td>
+            <td>
+              <div class="mono ${netClass}">${netYear >= 0 ? "+" : ""}${fmtEur(netYear)} / J.</div>
+              <div class="sub-line">Erlös: ${fmtEur(revYear)} (${revNote})<br/>Futter: -${fmtEur(foodCostYear)} / J.</div>
+            </td>
+            <td>
+              <div class="mono">${a.barnLabel}</div>
+              <div class="sub-line">Amortisation: ${roiText}</div>
+            </td>
+            <td style="min-width:210px;">
+              <div style="font-size:11px; color:var(--link); font-weight:600; margin-bottom:3px;">${a.repro}</div>
+              <div class="sub-line">${a.note}</div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll("#diffGroup .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        diffMult = parseFloat(btn.dataset.diff);
+        document.querySelectorAll("#diffGroup .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+
+    document.querySelectorAll("#modeGroup .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        priceMode = btn.dataset.mode;
+        document.querySelectorAll("#modeGroup .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+
+    document.querySelectorAll("#catTabs .cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCat = btn.dataset.cat;
+        document.querySelectorAll("#catTabs .cat-btn").forEach(b => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+
+    document.getElementById("easToggle").addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
