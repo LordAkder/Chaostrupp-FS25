@@ -135,7 +135,7 @@
           Tiere, Futterverbrauch, Erlös &amp; Stallkosten
         </h1>
         <p class="header-sub">
-          Vollständige Auswertung unserer Server-Mods (<code>animals.xml</code>, <code>animalFood.xml</code>, <code>BalancedEconomy</code>, <code>BalancedPrices</code>, <code>EAS</code> &amp; <code>AdvancedSilageTypes</code>) — inkl. <strong>Balancing-Audit &amp; Fix-Empfehlungen</strong>.
+          Vollständige Auswertung unserer Server-Mods (<code>animals.xml</code>, <code>animalFood.xml</code>, <code>BalancedEconomy</code>, <code>BalancedPrices</code>, <code>EAS</code> &amp; <code>AdvancedSilageTypes</code>) — mit Live-Rechner für Erlös, Futterverbrauch, Stallplatz-Amortisation &amp; EAS-Regeln.
         </p>
       </div>
       <div class="no-print">
@@ -267,6 +267,9 @@
           <div class="sub-line" style="padding-top:6px; border-top:1px dashed var(--border);">
             <strong>Geistal TMR-Rezept:</strong> Heu (Gras/Klee/Luzerne) <strong>20–75 %</strong> · Silage (Mais/Gras/Klee/Luzerne/CCM) <strong>20–75 %</strong> · Stroh <strong>0–30 %</strong> · Mineralfutter <em>oder Getreide/Schrot</em> <strong>0–7 %</strong>!
           </div>
+          <div class="sub-line" style="padding-top:6px; border-top:1px dashed var(--border); color:#93c5fd;">
+            <strong>Mastrinder-Tipp:</strong> TMR lohnt nur für <strong>Milchkühe &amp; Büffel</strong> (für 100 % Milch)! <strong>Mastrinder</strong> geben keine Milch → <strong>Klee-/Luzerne-Heu (80 %)</strong> oder <strong>Gras-Heu (70 %)</strong> spart ~36 % Futterkosten &amp; den Mischwagen bei vollem Verkaufswert! (Frisch-Gras mit 40 % vermeiden.)
+          </div>
         </div>
 
         <!-- Pigs -->
@@ -336,38 +339,38 @@
       </div>
     </section>
 
-    <!-- Balancing Audit Section -->
+    <!-- Enhanced Animal System (EAS) Guide -->
     <section class="card print-break-avoid">
       <h2 class="sec-title">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        Balancing-Status: Geprüft &amp; Aktiv auf unserem Server
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        Enhanced Animal System (EAS) — Wichtige Server-Regeln
       </h2>
       <div class="grid-2">
         <div class="audit-card ok">
-          <div class="audit-title">1. Enten &amp; Eierpreis (Balanced Economy Update) <span class="badge-ok">✓ BEHOBEN</span></div>
+          <div class="audit-title">1. Laktation &amp; Trockenstehen (Kühe, Büffel &amp; Ziegen) <span class="badge-mod">MILCH</span></div>
           <div style="color:var(--muted);">
-            <code>BalancedEconomy</code> erkennt Enten jetzt als Zweinutzungsgeflügel (<code>isDualPurposeFowl</code>) und behält ihren <strong>300 € Verkaufspreis</strong> (ab 3m) bei. Gleichzeitig wird der <code>EGG</code>-Preis nur noch an spezialisierten Legehennen (25 L/m) verankert → <strong>~455 €/1.000 L</strong> (Schwer) statt +30 % Verzerrung!
+            <strong>Kein Nachwuchs = 0 % Milch!</strong> Erst nach der ersten Geburt startet die Laktation: Peak im <strong>2. Monat (120 % Milch / 108 % Futter)</strong>, danach langsamer Abfall (Monat 6 = 100 %, Monat 12 = 70 %, <strong>ab Monat 19 ohne Geburt = 0 % Milch</strong>). <strong>2 Monate vor der nächsten Geburt</strong> stehen Tiere trocken (0 % Milch).
           </div>
         </div>
 
         <div class="audit-card ok">
-          <div class="audit-title">2. Schweine + EAS &amp; Zuchttiere (Hähne / Rammler) <span class="badge-ok">✓ BEHOBEN</span></div>
+          <div class="audit-title">2. Besamungskosten &amp; Männchen im Stall <span class="badge-std">ZUCHT</span></div>
           <div style="color:var(--muted);">
-            Mit aktivem <strong>EAS</strong> (8–12 Ferkel/Wurf) nutzt <code>BalancedEconomy</code> jetzt das straffere <code>haEq = 0,085</code> ohne Kauf-Offset &amp; skaliert die komplette Schweine-Preiskurve gleichmäßig (Peak ~<strong>1.080 €</strong>). Geistal-<strong>Hähne</strong> (50 €) und <strong>Rammler</strong> (80 €) bleiben sauber auf Originalniveau.
+            Künstliche Besamung (ohne Männchen) kostet pro Tier: <strong>Kühe/Büffel/Pferde 15 €</strong> · <strong>Schweine/Schafe/Ziegen 10 €</strong> · <strong>Hühner/Enten/Kaninchen 5 €</strong>. Auf der Geistal decken <strong>Hahn</strong> (Hühner) und <strong>Rammler</strong> (Kaninchen — mit EAS <em>nicht</em> nur Deko!) kostenlos! Befruchtungschance nach Geburt: Monat 0 = 0 %, Mon. 1 = 40 %, Mon. 2 = 80 %, ab Mon. 3 = 100 % (sinkt im Alter).
           </div>
         </div>
 
         <div class="audit-card">
-          <div class="audit-title">3. Geistal-Tipp: Mastrinder (975 L/m ab 28m!) <span class="badge-warn">SPIEL-TIPP</span></div>
+          <div class="audit-title">3. Wurfgrößen pro Geburt <span class="badge-std">NACHWUCHS</span></div>
           <div style="color:var(--muted);">
-            Auf der Geistal fressen Mastrinder (Angus, Limousin, Highland, Brahman) ab 28 Monaten gigantische <strong>975 L/Monat</strong>, erreichen ihren Verkaufs-Peak aber schon bei <strong>20m</strong> (Brahman 24m). Unbedingt rechtzeitig beim Peak verkaufen!
+            <strong>Schweine:</strong> 8–12 Ferkel (Ø 10) · <strong>Schafe / Ziegen:</strong> 0–3 Lämmer (Ø 1,5) · <strong>Hühner / Enten / Kaninchen:</strong> 0–3 Junge (Ø 1,4) · <strong>Kühe / Büffel / Pferde:</strong> 1 Jungtier (98 %, 1 % Zwillinge). Reproduktion startet in EAS unabhängig von der Gesundheit (nur Mindestalter zählt).
           </div>
         </div>
 
         <div class="audit-card">
-          <div class="audit-title">4. Stallkosten-Hinweis: Kaninchenställe <span class="badge-std">BALANCED PRICES</span></div>
+          <div class="audit-title">4. Überbelegung &amp; Höchstalter <span class="badge-warn">STALL-LIMIT</span></div>
           <div style="color:var(--muted);">
-            <code>BalancedPrices</code> normiert alle Rinder-, Schweine-, Schaf/Ziegen-, Hühner- &amp; Pferdeställe (inkl. Mengenrabatt bis -35 % ab &gt;120 Tieren). <strong>Kaninchenställe</strong> (Geistal Mod) haben keine eigene Gruppe und behalten ihren Map-Originalpreis.
+            Durch Geburten können Ställe <strong>überbelegt</strong> werden — je stärker die Überbelegung, desto schneller sinkt die Gesundheit (und damit der Verkaufswert). <strong>Höchstalter:</strong> Pferde 360m · Kühe 300m · Schweine/Hühner/Enten/Kaninchen 180m · Schafe/Ziegen 144m (danach 5 %/Monat Sterberisiko, wenn aktiviert).
           </div>
         </div>
       </div>
@@ -402,9 +405,9 @@
         foodM: 600, foodMaxM: 975, strawM: 300, waterM: 115,
         outLabel: "Schlachtverkauf (20m)", outUnit: "", outM: 0, isMilk: false, manureM: 600, slurryM: 500,
         prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
-        feedPriceL: 0.088, barnSlot: 2140, barnLabel: "2.140 € (Basis)",
-        repro: "Ab 16m · 10m Tragezeit · 1 Kalb",
-        note: "ACHTUNG: Frisst ab 28m 975 L/Monat! Unbedingt beim Peak mit 20 Monaten verkaufen (fressen bis dahin Ø ~450–600 L).",
+        feedPriceL: 0.056, barnSlot: 2140, barnLabel: "2.140 € (Basis)",
+        repro: "Ab 16m · 10m Tragezeit · 1 Kalb (15 € Besamung)",
+        note: "Futter: Klee-/Luzerne-Heu (80 %) oder Gras-Heu reicht (TMR unnötig!). Peak bei 20m verkaufen — ab 28m fressen sie 975 L/m!",
         status: "warn"
       },
       {
@@ -413,9 +416,9 @@
         foodM: 650, foodMaxM: 975, strawM: 300, waterM: 115,
         outLabel: "Schlachtverkauf (24m)", outUnit: "", outM: 0, isMilk: false, manureM: 600, slurryM: 500,
         prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
-        feedPriceL: 0.088, barnSlot: 2140, barnLabel: "2.140 € (Basis)",
-        repro: "Ab 18m · 10m Tragezeit · 1 Kalb",
-        note: "Höherer Verkaufs-Peak als Angus (5.500 € bei 24m orig.), aber ab 28m ebenfalls 975 L/m Futterverbrauch!",
+        feedPriceL: 0.056, barnSlot: 2140, barnLabel: "2.140 € (Basis)",
+        repro: "Ab 18m · 10m Tragezeit · 1 Kalb (15 € Besamung)",
+        note: "Wie Mastrinder: Mit Heu/Klee-Heu füttern (spart ~36 % vs. TMR). Peak bei 24m verkaufen (ab 28m ebenfalls 975 L/m)!",
         status: "warn"
       },
       {
@@ -496,14 +499,14 @@
         status: "ok"
       },
       {
-        name: "Kaninchen", breeds: "Kaninchen (Geistal / Susi & Wingi)", icon: "🐇", cat: "other", mod: true,
+        name: "Kaninchen", breeds: "Kaninchen & Rammler (Geistal)", icon: "🐇", cat: "other", mod: true,
         buyYoung: 110, buyAdult: 150, sellPeakOrig: 150, sellPeakBE: 155, peakAge: 4,
         foodM: 12, strawM: 8, waterM: 0,
         outLabel: "Zucht & Verkauf (4m)", outUnit: "", outM: 0, isMilk: false, manureM: 0, slurryM: 0,
         prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
-        feedPriceL: 0.145, barnSlot: 0, barnLabel: "Unbalanciert (Map)",
-        repro: "Ab 8m · 2m Dauer · Schnelle Vermehrung",
-        note: "Ideal für kleine Höfe! Kein Wasser/Mist. Peak-Verkauf bei 4m (150 €). Rammler rein optisch (in BE auf ORIGINAL setzen).",
+        feedPriceL: 0.145, barnSlot: 0, barnLabel: "Map-Stallpreis",
+        repro: "Ab 8m · 2m Dauer · EAS: 0–3 Junge (Ø 1,4)",
+        note: "Ideal für kleine Höfe! Kein Wasser/Mist. Peak-Verkauf bei 4m (150 €). Mit EAS deckt der Rammler (80 €) kostenlos (spart 5 €)!",
         status: "ok"
       },
       {
@@ -561,10 +564,6 @@
         const netYear = revYear - foodCostYear;
         const roiYears = (a.barnSlot > 0 && netYear > 20) ? (a.barnSlot / netYear) : null;
 
-        const statusBadge = a.status === "err"
-          ? `<span class="badge-warn">⚠ BE-Bug</span>`
-          : (a.status === "warn" ? `<span class="badge-warn">Hinweis</span>` : `<span class="badge-ok">✓ Fair</span>`);
-
         const netClass = netYear > 50 ? "val-pos" : (netYear < 0 ? "val-neg" : "val-warn");
         const roiText = a.barnSlot === 0
           ? `<span class="sub-line">Map-Stallpreis</span>`
@@ -580,7 +579,6 @@
                   <div class="a-breeds">${a.breeds}</div>
                   <div class="a-tags">
                     ${a.mod ? '<span class="badge-mod">★ Geistal</span>' : '<span class="badge-std">Basis</span>'}
-                    ${statusBadge}
                   </div>
                 </div>
               </div>
