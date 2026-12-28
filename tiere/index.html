@@ -500,13 +500,13 @@
       },
       {
         name: "Kaninchen", breeds: "Kaninchen & Rammler (Geistal)", icon: "🐇", cat: "other", mod: true,
-        buyYoung: 110, buyAdult: 150, sellPeakOrig: 150, sellPeakBE: 155, peakAge: 4,
+        buyYoung: 110, buyAdult: 150, sellPeakOrig: 150, sellPeakBE: 64, peakAge: 4, breedNoBuy: true,
         foodM: 12, strawM: 8, waterM: 0,
         outLabel: "Zucht & Verkauf (4m)", outUnit: "", outM: 0, isMilk: false, manureM: 0, slurryM: 0,
         prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
         feedPriceL: 0.145, barnSlot: 0, barnLabel: "Map-Stallpreis",
         repro: "Ab 8m · 2m Dauer · EAS: 0–3 Junge (Ø 1,4)",
-        note: "Ideal für kleine Höfe! Kein Wasser/Mist. Peak-Verkauf bei 4m (150 €). Mit EAS deckt der Rammler (80 €) kostenlos (spart 5 €)!",
+        note: "Zucht-Verkauf mit 4m (~64 € mit BE+EAS, 150 € orig.). Kein Wasser/Mist. Mit EAS deckt der Rammler (80 €) kostenlos (spart 5 €)!",
         status: "ok"
       },
       {
@@ -555,10 +555,11 @@
           revYear = 0;
           revNote = "Kein direkter Erlös";
         } else {
-          // Meat / Breeding / Horse annualised gain from young -> peak
+          // Meat / Breeding / Horse annualised gain from young -> peak (breedNoBuy: own offspring)
           const cycleY = Math.max(a.cat === "pig" || a.name === "Kaninchen" ? 0.5 : 1.0, a.peakAge / 12.0);
-          revYear = (sellPeak - a.buyYoung) / cycleY;
-          revNote = `Zyklus ${a.peakAge} Mon.`;
+          const costBuy = a.breedNoBuy ? 0 : a.buyYoung;
+          revYear = (sellPeak - costBuy) / cycleY;
+          revNote = a.breedNoBuy ? `Nachzucht · ${a.peakAge} Mon.` : `Zyklus ${a.peakAge} Mon.`;
         }
 
         const netYear = revYear - foodCostYear;
