@@ -286,11 +286,11 @@
         <table>
           <thead>
             <tr>
-              <th>Pflanze / Kategorie</th>
-              <th><span class="soil-dot soil-dot-1"></span>Lehmiger Sand<div class="th-sub">Basis 80% · pH 6,0</div></th>
-              <th><span class="soil-dot soil-dot-2"></span>Sandiger Lehm<div class="th-sub">Basis 100% · pH 6,5</div></th>
-              <th><span class="soil-dot soil-dot-3"></span>Lehm<div class="th-sub">Basis 125% · pH 6,75</div></th>
-              <th><span class="soil-dot soil-dot-4"></span>Schluffiger Ton<div class="th-sub">Basis 90% · pH 7,0</div></th>
+              <th class="sortable sort-asc" data-sort="name">Pflanze / Kategorie<span class="sort-ind">▲</span></th>
+              <th class="sortable" data-sort="s1"><span class="soil-dot soil-dot-1"></span>Lehmiger Sand<span class="sort-ind">⇅</span><div class="th-sub">Basis 80% · pH 6,0</div></th>
+              <th class="sortable" data-sort="s2"><span class="soil-dot soil-dot-2"></span>Sandiger Lehm<span class="sort-ind">⇅</span><div class="th-sub">Basis 100% · pH 6,5</div></th>
+              <th class="sortable" data-sort="s3"><span class="soil-dot soil-dot-3"></span>Lehm<span class="sort-ind">⇅</span><div class="th-sub">Basis 125% · pH 6,75</div></th>
+              <th class="sortable" data-sort="s4"><span class="soil-dot soil-dot-4"></span>Schluffiger Ton<span class="sort-ind">⇅</span><div class="th-sub">Basis 90% · pH 7,0</div></th>
               <th>Besonderheit / Tipp</th>
             </tr>
           </thead>
@@ -389,6 +389,22 @@
     };
 
     let activeCat = "all";
+    let sortKey = "name";
+    let sortDir = 1; // 1 = asc, -1 = desc
+
+    function updateSortHeaders() {
+      document.querySelectorAll("th.sortable").forEach(th => {
+        const k = th.dataset.sort;
+        th.classList.remove("sort-asc", "sort-desc");
+        const ind = th.querySelector(".sort-ind");
+        if (k === sortKey) {
+          th.classList.add(sortDir === 1 ? "sort-asc" : "sort-desc");
+          if (ind) ind.textContent = sortDir === 1 ? "▲" : "▼";
+        } else {
+          if (ind) ind.textContent = "⇅";
+        }
+      });
+    }
 
     function rateSym(r) {
       if (r === "Niedrig") return `<span style="color: var(--success); font-weight:700;">↓</span>`;
@@ -432,6 +448,17 @@
         return true;
       });
 
+      filtered.sort((a, b) => {
+        if (sortKey === "name") return a.name.localeCompare(b.name, "de") * sortDir;
+        const sa = a[sortKey], sb = b[sortKey];
+        if (sa && sb) {
+          if (sa.y !== sb.y) return (sa.y - sb.y) * sortDir;
+          if (sa.n !== sb.n) return (sa.n - sb.n) * sortDir;
+        }
+        return a.name.localeCompare(b.name, "de");
+      });
+      updateSortHeaders();
+
       document.getElementById("resultCount").textContent = `${filtered.length} von ${CROPS.length} Pflanzen`;
       const tbody = document.getElementById("cropTableBody");
 
@@ -471,6 +498,15 @@
       btn.addEventListener("click", () => {
         activeCat = btn.dataset.cat;
         document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === activeCat));
+        renderTable();
+      });
+    });
+
+    document.querySelectorAll("th.sortable").forEach(th => {
+      th.addEventListener("click", () => {
+        const k = th.dataset.sort;
+        if (sortKey === k) sortDir *= -1;
+        else { sortKey = k; sortDir = (k === "name" ? 1 : -1); }
         renderTable();
       });
     });
