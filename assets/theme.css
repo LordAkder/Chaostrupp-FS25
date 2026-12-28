@@ -156,6 +156,32 @@ code {
 .soil-dot-3 { background-color: #78350f; }
 .soil-dot-4 { background-color: #334155; }
 
+/* Sortable Table Headers */
+th.sortable {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s, background 0.15s;
+}
+th.sortable:hover {
+  color: var(--fg);
+  background: rgba(59, 130, 246, 0.08);
+}
+th.sortable .sort-ind {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 10px;
+  opacity: 0.4;
+}
+th.sortable.sort-asc,
+th.sortable.sort-desc {
+  color: var(--fg);
+}
+th.sortable.sort-asc .sort-ind,
+th.sortable.sort-desc .sort-ind {
+  opacity: 1;
+  color: var(--primary);
+}
+
 @media print {
   .no-print, .site-nav { display: none !important; }
   body { background: #ffffff !important; color: #111827 !important; font-size: 11px !important; }
