@@ -122,7 +122,7 @@
       <div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <span class="pill">Geistal v1.5.1.0</span>
-          <span class="pill">Wirtschaft: Schwer</span>
+          <span class="pill">Wirtschaft: Normal</span>
           <span class="pill">Balanced Economy</span>
           <span class="pill">Precision Farming</span>
         </div>
@@ -151,8 +151,8 @@
           <div>
             <div class="ctrl-label">Wirtschaftsschwierigkeit</div>
             <div class="seg-group" id="diffGroup">
-              <button class="seg-btn active" data-diff="1.0">Schwer (1,0×)</button>
-              <button class="seg-btn" data-diff="1.8">Normal (1,8×)</button>
+              <button class="seg-btn" data-diff="1.0">Schwer (1,0×)</button>
+              <button class="seg-btn active" data-diff="1.8">Normal (1,8×)</button>
               <button class="seg-btn" data-diff="3.0">Einfach (3,0×)</button>
             </div>
           </div>
@@ -244,7 +244,7 @@
         <div class="info-box">
           <h3>🌼 Zwischenfrüchte &amp; Fruchtfolge-Bonus</h3>
           <p>
-            Nach frühem Sommergetreide (oder Wintergerste) <strong>Blühende Zwischenfrucht</strong> säen → im Februar <strong>200 €/ha Subvention</strong> (Schwer) + <strong>25 kg Gratis-N</strong> beim Einarbeiten! Auf der <a href="../precision-farming/">Boden- &amp; Saat-Seite</a> siehst du alle Boden-Boni (Lehm = 125 %!).
+            Nach frühem Sommergetreide (oder Wintergerste) <strong>Blühende Zwischenfrucht</strong> säen → im Februar <strong>300 €/ha Subvention</strong> (Normal) + <strong>25 kg Gratis-N</strong> beim Einarbeiten! Auf der <a href="../precision-farming/">Boden- &amp; Saat-Seite</a> siehst du alle Boden-Boni (Lehm = 125 %!).
           </p>
         </div>
       </div>
@@ -277,9 +277,9 @@
       { name: "Sorghumhirse", id: "SORGHUM", icon: "🌿", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Apr–Mai", harv: "Jul–Sep", lps: 0.820, seed: 0.0035, straw: 0, lime: true, origP: 0.430, peakM: "Jan", peakF: 1.22, tip: "Sehr geringe Saatgutkosten & wenig N-Entzug — top für Schweine, Pferde & Hühner." },
       { name: "Sommergerste", id: "BARLEY", icon: "🌾", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 0.93, plant: "Feb–Mär", harv: "Jun–Aug", lps: 0.960, seed: 0.0265, straw: 3.68, lime: true, origP: 0.313, peakM: "Jan", peakF: 1.21, tip: "Kurze Feldbelegung + Stroh → perfekt kombinierbar mit Winter-Zwischenfrucht." },
       { name: "Hafer", id: "OAT", icon: "🌾", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 0.93, plant: "Mär–Apr", harv: "Jun–Aug", lps: 0.570, seed: 0.0340, straw: 3.68, lime: true, origP: 0.532, peakM: "Jan", peakF: 1.21, tip: "Sparsamstes Getreide beim Stickstoff (80–140 kg N) + Stroh + Pferdefutter." },
-      { name: "Sommerweizen", id: "WHEAT", icon: "🌾", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 0.93, plant: "Feb–Mär", harv: "Jul–Sep", lps: 0.668, seed: 0.0308, straw: 3.68, lime: true, origP: 0.337, peakM: "Jan", peakF: 1.21, tip: "Mit Blühender Zwischenfrucht (+200 €/ha + 25 kg N) auf Augenhöhe mit Winterweizen." },
+      { name: "Sommerweizen", id: "WHEAT", icon: "🌾", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 0.93, plant: "Feb–Mär", harv: "Jul–Sep", lps: 0.668, seed: 0.0308, straw: 3.68, lime: true, origP: 0.337, peakM: "Jan", peakF: 1.21, tip: "Mit Blühender Zwischenfrucht (+300 €/ha + 25 kg N) auf Augenhöhe mit Winterweizen." },
       { name: "Langkornreis", id: "RICELONGGRAIN", icon: "🍚", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Apr", harv: "Aug–Sep", lps: 0.900, seed: 0.050, straw: 0, lime: true, origP: 0.530, peakM: "Jul", peakF: 1.05, tip: "Normaler Mähdrescher + variable Saatstärke in PF (kein geflutetes Reisfeld nötig)." },
-      { name: "Senf", id: "MUSTARD", icon: "🌼", mod: true, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Mär–Apr", harv: "Jul–Nov", lps: 0.260, seed: 0.004, straw: 0, lime: true, origP: 0.941, peakM: "Aug", peakF: 1.26, tip: "Dreschbar + 100 €/ha ZF-Subvention (Schwer) + 1,125× Lehm-Saatbonus in PF!" },
+      { name: "Senf", id: "MUSTARD", icon: "🌼", mod: true, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Mär–Apr", harv: "Jul–Nov", lps: 0.260, seed: 0.004, straw: 0, lime: true, origP: 0.941, peakM: "Aug", peakF: 1.26, tip: "Dreschbar + 150 €/ha ZF-Subvention (Normal) + 1,125× Lehm-Saatbonus in PF!" },
       { name: "Ackergras (Drusch)", id: "FIELDGRASS", icon: "🌱", mod: true, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, grassCap: true, plant: "Feb–Nov", harv: "Mär–Nov", lps: 0.200, seed: 0.0067, straw: 0, lime: true, origP: 0.290, peakM: "Sep", peakF: 1.95, tip: "Drusch ist nur Nebenprodukt (3.900 L/ha) — primär als Mäh-/Heugras gedacht!" },
 
       // Mais & Sonnenblumen
@@ -309,7 +309,7 @@
       SPECIAL_CROP:     { label: "Spezialkultur", cls: "badge-wc-special" }
     };
 
-    let diffMult = 1.0;
+    let diffMult = 1.8;
     let beMode = "mod";
     let usePeak = false;
     let activeCat = "all";
