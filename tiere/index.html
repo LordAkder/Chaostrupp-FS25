@@ -7,7 +7,7 @@
   <meta name="description" content="Alle Tierarten auf der Geistal mit Kosten, Erlös, Futterverbrauch, Futtergruppen, Balanced Economy, Balanced Prices (Stallplatzkosten) &amp; Enhanced Animal System (EAS)." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Chaostrupp-FS25 — Tiere, Futter &amp; Stallkosten (Geistal)" />
-  <meta property="og:description" content="Kompletter Tier-Guide für unseren Geistal-Server (Schwer): Kauf/Verkauf, Futterverbrauch, Futtergruppen, Stallplatz-Amortisation &amp; Balanced-Economy-Check." />
+  <meta property="og:description" content="Kompletter Tier-Guide für unseren Geistal-Server (Normal): Kauf/Verkauf, Futterverbrauch, Futtergruppen, Stallplatz-Amortisation &amp; Balanced-Economy-Check." />
   <meta property="og:image" content="https://lordakder.github.io/Chaostrupp-FS25/assets/preview-pf.png" />
   <meta name="theme-color" content="#3b82f6" />
   <link rel="stylesheet" href="../assets/theme.css" />
@@ -188,7 +188,7 @@
       <div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <span class="pill">Geistal v1.5.1.0</span>
-          <span class="pill">Wirtschaft: Schwer</span>
+          <span class="pill">Wirtschaft: Normal</span>
           <span class="pill">Balanced Economy (Map-Neutral)</span>
           <span class="pill">Balanced Prices</span>
           <span class="pill">Enhanced Animal System</span>
@@ -261,8 +261,8 @@
           <div>
             <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Wirtschaftsschwierigkeit</div>
             <div class="seg-group" id="diffGroup">
-              <button class="seg-btn active" data-diff="1.0">Schwer (1,0×)</button>
-              <button class="seg-btn" data-diff="1.8">Normal (1,8×)</button>
+              <button class="seg-btn" data-diff="1.0">Schwer (1,0×)</button>
+              <button class="seg-btn active" data-diff="1.8">Normal (1,8×)</button>
               <button class="seg-btn" data-diff="3.0">Einfach (3,0×)</button>
             </div>
           </div>
@@ -682,7 +682,7 @@
         prodPriceOrig: 1.12, prodPriceBE_EAS: 0.455, prodPriceBE_NOEAS: 0.455,
         feedPriceL: 0.337, barnSlot: 285, barnLabel: "285 €/Platz",
         repro: "Ab 6m · 2m Dauer · EAS: 1–3 Küken",
-        note: "Sauber gebalanced: Eierpreis orientiert sich an Hühnern (25 L/m → ~455 €/1.000 L auf Schwer). Günstige Stallplätze!",
+        note: "Sauber gebalanced: Eierpreis orientiert sich an Hühnern (25 L/m → ~820 €/1.000 L auf Normal). Günstige Stallplätze!",
         status: "ok"
       },
       {
@@ -731,7 +731,7 @@
       }
     ];
 
-    let diffMult = 1.0;
+    let diffMult = 1.8;
     let priceMode = "be";
     let activeCat = "all";
     let sortKey = "net";
