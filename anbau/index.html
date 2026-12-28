@@ -83,7 +83,16 @@
     .c-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
     .badge-mod { padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: var(--primary); color: #fff; }
     .badge-std { padding: 1px 6px; border-radius: 4px; font-size: 10px; background: var(--secondary); color: var(--muted); }
-    .badge-cls { padding: 1px 6px; border-radius: 4px; font-size: 10px; background: rgba(245,158,11,0.14); color: var(--warning); font-weight: 600; }
+    .badge-wc-combine { padding: 1px 6px; border-radius: 4px; font-size: 10px; background: rgba(245,158,11,0.16); color: #fbbf24; font-weight: 600; }
+    .badge-wc-maize   { padding: 1px 6px; border-radius: 4px; font-size: 10px; background: rgba(6,182,212,0.16); color: #22d3ee; font-weight: 600; }
+    .badge-wc-root    { padding: 1px 6px; border-radius: 4px; font-size: 10px; background: rgba(249,115,22,0.18); color: #fb923c; font-weight: 600; }
+    .badge-wc-special { padding: 1px 6px; border-radius: 4px; font-size: 10px; background: rgba(168,85,247,0.18); color: #c084fc; font-weight: 600; }
+    .kipper-input {
+      width: 68px; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--content); color: var(--fg); font-family: Consolas, monospace;
+      font-size: 12.5px; font-weight: 700; text-align: center; outline: none;
+    }
+    .kipper-input:focus { border-color: var(--primary); }
 
     .mono { font-family: Consolas, monospace; }
     .val-pos { color: var(--success); font-weight: 700; }
@@ -124,7 +133,7 @@
           Anbau, Ertrag &amp; Gewinn (Feldfrüchte)
         </h1>
         <p class="header-sub">
-          Saat- &amp; Erntekalender, Ertrag pro Hektar, Abfahr-Aufwand (30 m³ Kipper), Bestpreis-Monate sowie Kosten &amp; Netto-Gewinn/ha für alle <strong>27 Verkaufs-Feldfrüchte</strong> auf der Geistal.
+          Saat- &amp; Erntekalender, Ertrag pro Hektar, Abfahr-Touren (Kippergröße frei wählbar), Bestpreis-Monate sowie Kosten &amp; Netto-Gewinn/ha für alle <strong>27 Verkaufs-Feldfrüchte</strong> auf der Geistal.
         </p>
       </div>
       <div class="no-print">
@@ -135,34 +144,10 @@
       </div>
     </header>
 
-    <!-- Live KPI Strip -->
-    <section class="grid-4 print-break-avoid">
-      <div class="kpi-card">
-        <div class="kpi-label">Top Standard-Mähdrusch</div>
-        <div class="kpi-val" id="kpiGrain" style="color:var(--success);">—</div>
-        <div class="kpi-sub" id="kpiGrainSub">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Top Hackfrucht / Gemüse</div>
-        <div class="kpi-val" id="kpiRoot" style="color:var(--warning);">—</div>
-        <div class="kpi-sub" id="kpiRootSub">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Stärkster Saison-Peak</div>
-        <div class="kpi-val" style="color:var(--link);">Soja · Juli (×1,59)</div>
-        <div class="kpi-sub">Danach Mais (Jan ×1,33) &amp; Senf (Aug ×1,26)</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Wenigste Abfahr-Touren</div>
-        <div class="kpi-val">Dinkel / Soja (&lt;1 Kipper)</div>
-        <div class="kpi-sub">vs. 3–5 Kipper bei Rüben/Karotten pro ha</div>
-      </div>
-    </section>
-
     <!-- Interactive Controls -->
     <section class="card no-print">
       <div class="controls-row">
-        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
           <div>
             <div class="ctrl-label">Wirtschaftsschwierigkeit</div>
             <div class="seg-group" id="diffGroup">
@@ -184,7 +169,14 @@
             <div class="ctrl-label">Verkaufszeitpunkt</div>
             <div class="seg-group" id="peakGroup">
               <button class="seg-btn active" data-peak="base">Jahres-Basis (1,0×)</button>
-              <button class="seg-btn" data-peak="peak">Peak-Monat (Bestpreis)</button>
+              <button class="seg-btn" data-peak="peak">Bester Monat (Peak)</button>
+            </div>
+          </div>
+          <div>
+            <div class="ctrl-label">Kippergröße (m³)</div>
+            <div style="display:inline-flex; align-items:center; gap:6px;">
+              <input id="trailerSize" type="number" min="5" max="150" step="1" value="30" class="kipper-input" />
+              <span style="font-size:11.5px; color:var(--muted);">m³</span>
             </div>
           </div>
         </div>
@@ -220,7 +212,7 @@
             <tr>
               <th>Frucht / Klasse</th>
               <th>Saat &amp; Ernte<div class="th-sub">Geistal-Kalender</div></th>
-              <th>Ertrag / ha<div class="th-sub">1,95× · 30 m³ Kipper</div></th>
+              <th>Ertrag / ha<div class="th-sub" id="thKipperSub">1,95× · 30 m³ Kipper</div></th>
               <th>Preis / 1.000 L<div class="th-sub">Aktiv · Peak-Monat</div></th>
               <th>Kosten / ha<div class="th-sub">Saat, Kalk, N/Herb, Masch.</div></th>
               <th>Netto-Gewinn / ha<div class="th-sub">inkl. 60 % Stroh-Anteil</div></th>
@@ -273,48 +265,48 @@
 
     const CROPS = [
       // Wintergetreide
-      { name: "Winterweizen", id: "WINTERWHEAT", icon: "🌾", mod: true, cat: "winter", wc: "COMBINE_STANDARD", seas: 1.07, plant: "Sep–Okt", harv: "Jun–Aug", lps: 1.202, seed: 0.0308, straw: 3.68, lime: true, origP: 0.219, peakM: "Jan", peakF: 1.21, tip: "Hoher Ertrag + viel Stroh (~36k L/ha). Klassisches Basis-Wintergetreide." },
+      { name: "Winterweizen", id: "WINTERWHEAT", icon: "🌾", mod: true, cat: "winter", wc: "COMBINE_STANDARD", seas: 1.07, plant: "Sep–Okt", harv: "Jun–Aug", lps: 1.202, seed: 0.0308, straw: 3.68, lime: true, origP: 0.219, peakM: "Jan", peakF: 1.21, tip: "Hoher Ertrag + viel Stroh (~36k L/ha). Auch top als Hühner- & Schweinefutter." },
       { name: "Wintergerste", id: "WINTERBARLEY", icon: "🌾", mod: true, cat: "winter", wc: "COMBINE_STANDARD", seas: 1.07, plant: "Sep–Okt", harv: "Mai–Jul", lps: 1.296, seed: 0.0265, straw: 3.68, lime: true, origP: 0.203, peakM: "Jan", peakF: 1.21, tip: "Sehr frühe Ernte (ab Mai!) → ideal vor Raps oder Blühender Zwischenfrucht." },
-      { name: "Roggen", id: "RYE", icon: "🌾", mod: true, cat: "winter", wc: "COMBINE_STANDARD", seas: 1.07, plant: "Sep–Okt", harv: "Jun–Aug", lps: 1.202, seed: 0.01233, straw: 3.68, lime: true, origP: 0.219, peakM: "Jan", peakF: 1.21, tip: "Sparsam beim Saatgut! Auf Sand max. 80 % in PF (keine Hoch-Saat)." },
-      { name: "Triticale", id: "TRITICALE", icon: "🌾", mod: true, cat: "winter", wc: "COMBINE_STANDARD", seas: 1.07, plant: "Sep–Okt", harv: "Jun–Aug", lps: 1.335, seed: 0.01644, straw: 3.68, lime: true, origP: 0.169, peakM: "Jan", peakF: 1.21, tip: "Höchster Getreide-Ertrag (26k L/ha) & Top-Schweinefutter (Basis-Gruppe)." },
-      { name: "Dinkel", id: "SPELT", icon: "🌾", mod: true, cat: "winter", wc: "COMBINE_STANDARD", seas: 1.07, plant: "Okt–Nov", harv: "Jun–Aug", lps: 0.360, seed: 0.02544, straw: 3.68, lime: true, origP: 0.337, peakM: "Jan", peakF: 1.21, tip: "Sehr wenig Abfahr-Volumen (7k L/ha) + Stroh. Späte Aussaat bis Nov möglich!" },
+      { name: "Roggen", id: "RYE", icon: "🌾", mod: true, cat: "winter", wc: "COMBINE_STANDARD", seas: 1.07, plant: "Sep–Okt", harv: "Jun–Aug", lps: 1.202, seed: 0.01233, straw: 3.68, lime: true, origP: 0.219, peakM: "Jan", peakF: 1.21, tip: "Sparsam beim Saatgut! Auf Lehmigem Sand max. 80 % in PF (keine Hoch-Saat)." },
+      { name: "Triticale", id: "TRITICALE", icon: "🌾", mod: true, cat: "winter", wc: "COMBINE_STANDARD", seas: 1.07, plant: "Sep–Okt", harv: "Jun–Aug", lps: 1.335, seed: 0.01644, straw: 3.68, lime: true, origP: 0.169, peakM: "Jan", peakF: 1.21, tip: "Höchster Getreide-Ertrag (26k L/ha) & zählt als Basis-Schweinefutter (50 %-Gruppe)." },
+      { name: "Dinkel", id: "SPELT", icon: "🌾", mod: true, cat: "winter", wc: "COMBINE_STANDARD", seas: 1.07, plant: "Okt–Nov", harv: "Jun–Aug", lps: 0.360, seed: 0.02544, straw: 3.68, lime: true, origP: 0.337, peakM: "Jan", peakF: 1.21, tip: "Sehr geringes Abfahr-Volumen + Stroh. Späte Aussaat bis November möglich!" },
 
       // Sommergetreide & Ölfrüchte
-      { name: "Raps", id: "CANOLA", icon: "🌼", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Aug–Sep", harv: "Jun–Aug", lps: 0.580, seed: 0.0049, straw: 0, lime: true, origP: 0.603, peakM: "Dez", peakF: 1.21, tip: "Wenig Saatgut & wenig Kipper. Achtung in PF: Hohe Saatstärke senkt Ertrag!" },
-      { name: "Sojabohnen", id: "SOYBEAN", icon: "🫘", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, pfLeg: true, plant: "Apr–Mai", harv: "Sep–Nov", lps: 0.450, seed: 0.0214, straw: 0, lime: true, origP: 0.778, peakM: "Jul", peakF: 1.59, tip: "0 kg N in PF! Stärkster Peak-Monat im Spiel (Juli ×1,59) & nur 0,3 Kipper/ha!" },
-      { name: "Sorghumhirse", id: "SORGHUM", icon: "🌿", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Apr–Mai", harv: "Jul–Sep", lps: 0.820, seed: 0.0035, straw: 0, lime: true, origP: 0.430, peakM: "Jan", peakF: 1.22, tip: "Geringe Saatgutkosten, geringer N-Entzug — Top für Schweine & Hühner." },
+      { name: "Raps", id: "CANOLA", icon: "🌼", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Aug–Sep", harv: "Jun–Aug", lps: 0.580, seed: 0.0049, straw: 0, lime: true, origP: 0.603, peakM: "Dez", peakF: 1.21, tip: "Wenig Saatgut & kompakte Ernte. Achtung in PF: Hohe Saatstärke senkt den Ertrag!" },
+      { name: "Sojabohnen", id: "SOYBEAN", icon: "🫘", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, pfLeg: true, plant: "Apr–Mai", harv: "Sep–Nov", lps: 0.450, seed: 0.0214, straw: 0, lime: true, origP: 0.778, peakM: "Jul", peakF: 1.59, tip: "0 kg N in PF! Größter Preis-Sprung im Juli (×1,59) — Einlagern lohnt sich enorm." },
+      { name: "Sorghumhirse", id: "SORGHUM", icon: "🌿", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Apr–Mai", harv: "Jul–Sep", lps: 0.820, seed: 0.0035, straw: 0, lime: true, origP: 0.430, peakM: "Jan", peakF: 1.22, tip: "Sehr geringe Saatgutkosten & wenig N-Entzug — top für Schweine, Pferde & Hühner." },
       { name: "Sommergerste", id: "BARLEY", icon: "🌾", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 0.93, plant: "Feb–Mär", harv: "Jun–Aug", lps: 0.960, seed: 0.0265, straw: 3.68, lime: true, origP: 0.313, peakM: "Jan", peakF: 1.21, tip: "Kurze Feldbelegung + Stroh → perfekt kombinierbar mit Winter-Zwischenfrucht." },
       { name: "Hafer", id: "OAT", icon: "🌾", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 0.93, plant: "Mär–Apr", harv: "Jun–Aug", lps: 0.570, seed: 0.0340, straw: 3.68, lime: true, origP: 0.532, peakM: "Jan", peakF: 1.21, tip: "Sparsamstes Getreide beim Stickstoff (80–140 kg N) + Stroh + Pferdefutter." },
       { name: "Sommerweizen", id: "WHEAT", icon: "🌾", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 0.93, plant: "Feb–Mär", harv: "Jul–Sep", lps: 0.668, seed: 0.0308, straw: 3.68, lime: true, origP: 0.337, peakM: "Jan", peakF: 1.21, tip: "Mit Blühender Zwischenfrucht (+200 €/ha + 25 kg N) auf Augenhöhe mit Winterweizen." },
       { name: "Langkornreis", id: "RICELONGGRAIN", icon: "🍚", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Apr", harv: "Aug–Sep", lps: 0.900, seed: 0.050, straw: 0, lime: true, origP: 0.530, peakM: "Jul", peakF: 1.05, tip: "Normaler Mähdrescher + variable Saatstärke in PF (kein geflutetes Reisfeld nötig)." },
-      { name: "Senf", id: "MUSTARD", icon: "🌼", mod: true, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Mär–Apr", harv: "Jul–Nov", lps: 0.260, seed: 0.004, straw: 0, lime: true, origP: 0.941, peakM: "Aug", peakF: 1.26, tip: "Dreschbar + 100 €/ha ZF-Subvention (Schwer) + 1,125× Lehm-Saatbonus!" },
-      { name: "Ackergras (Drusch)", id: "FIELDGRASS", icon: "🌱", mod: true, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, grassCap: true, plant: "Feb–Nov", harv: "Mär–Nov", lps: 0.200, seed: 0.0067, straw: 0, lime: true, origP: 0.290, peakM: "Sep", peakF: 1.95, tip: "Drusch bringt nur 3.900 L/ha (Nebenprodukt) — primär als Mäh-/Heugras gedacht!" },
+      { name: "Senf", id: "MUSTARD", icon: "🌼", mod: true, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Mär–Apr", harv: "Jul–Nov", lps: 0.260, seed: 0.004, straw: 0, lime: true, origP: 0.941, peakM: "Aug", peakF: 1.26, tip: "Dreschbar + 100 €/ha ZF-Subvention (Schwer) + 1,125× Lehm-Saatbonus in PF!" },
+      { name: "Ackergras (Drusch)", id: "FIELDGRASS", icon: "🌱", mod: true, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, grassCap: true, plant: "Feb–Nov", harv: "Mär–Nov", lps: 0.200, seed: 0.0067, straw: 0, lime: true, origP: 0.290, peakM: "Sep", peakF: 1.95, tip: "Drusch ist nur Nebenprodukt (3.900 L/ha) — primär als Mäh-/Heugras gedacht!" },
 
       // Mais & Sonnenblumen
-      { name: "Körnermais", id: "MAIZE", icon: "🌽", mod: false, cat: "maize", wc: "MAIZE_SUNFLOWER", seas: 1.00, plant: "Apr–Jun", harv: "Sep–Dez", lps: 0.920, seed: 0.0053, straw: 0, lime: true, origP: 0.380, peakM: "Jan", peakF: 1.33, tip: "Starker Jan-Peak (×1,33)! Perfekt nach Winter-Zwischenfrucht oder Grünroggen." },
-      { name: "Sonnenblumen", id: "SUNFLOWER", icon: "🌻", mod: false, cat: "maize", wc: "MAIZE_SUNFLOWER", seas: 1.00, plant: "Mär–Apr", harv: "Sep–Nov", lps: 0.520, seed: 0.0143, straw: 0, lime: true, origP: 0.673, peakM: "Mär", peakF: 1.20, tip: "Sehr niedriger N-Bedarf (60–120 kg) & nur 0,34 Kipper/ha — super entspannt!" },
+      { name: "Körnermais", id: "MAIZE", icon: "🌽", mod: false, cat: "maize", wc: "MAIZE_SUNFLOWER", seas: 1.00, plant: "Apr–Jun", harv: "Sep–Dez", lps: 0.920, seed: 0.0053, straw: 0, lime: true, origP: 0.380, peakM: "Jan", peakF: 1.33, tip: "Starker Januar-Bestpreis (×1,33)! Perfekt nach Zwischenfrucht oder Grünroggen." },
+      { name: "Sonnenblumen", id: "SUNFLOWER", icon: "🌻", mod: false, cat: "maize", wc: "MAIZE_SUNFLOWER", seas: 1.00, plant: "Mär–Apr", harv: "Sep–Nov", lps: 0.520, seed: 0.0143, straw: 0, lime: true, origP: 0.673, peakM: "Mär", peakF: 1.20, tip: "Sehr niedriger N-Bedarf (60–120 kg) & geringes Volumen — sehr entspannt zu ernten." },
 
       // Hackfrüchte & Gemüse
       { name: "Kartoffeln", id: "POTATO", icon: "🥔", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, plant: "Mär–Apr", harv: "Aug–Nov", lps: 4.130, seed: 0.3733, straw: 0, lime: true, origP: 0.222, peakM: "Dez", peakF: 1.15, tip: "Hohe Saatgutkosten — auf Geistal spart PF-Saatstärke auf Lehm ~50 % Saatgut!" },
-      { name: "Zuckerrüben", id: "SUGARBEET", icon: "🟣", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, plant: "Mär–Apr", harv: "Okt–Nov", lps: 5.780, seed: 0.0034, straw: 0, lime: true, origP: 0.172, peakM: "Dez", peakF: 1.15, tip: "3,8 Kipper/ha! Auf der Geistal auch in der BGA verwertbar." },
-      { name: "Karotten", id: "CARROT", icon: "🥕", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, plant: "Apr–Jul", harv: "Aug–Nov", lps: 7.700, seed: 0.001, straw: 0, lime: true, origP: 0.132, peakM: "Jan", peakF: 1.15, tip: "Höchstes Gemüse-Volumen (5 Kipper/ha!), moderater N-Bedarf, auch BGA-fähig." },
-      { name: "Pastinaken", id: "PARSNIP", icon: "🥕", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, plant: "Apr–Jun", harv: "Aug–Nov", lps: 6.950, seed: 0.001, straw: 0, lime: true, origP: 0.131, peakM: "Jan", peakF: 1.15, tip: "4,5 Kipper/ha. Ähnlich Karotten, etwas geringeres Abfahr-Volumen." },
-      { name: "Rote Bete", id: "BEETROOT", icon: "🔴", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, plant: "Apr–Jun", harv: "Aug–Nov", lps: 5.780, seed: 0.004, straw: 0, lime: true, origP: 0.122, peakM: "Jan", peakF: 1.15, tip: "3,8 Kipper/ha. Gleiche Technik wie Karotten & Pastinaken." },
-      { name: "Erbsen", id: "PEA", icon: "🫛", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, pfLeg: true, plant: "Mär–Apr", harv: "Jun–Okt", lps: 0.960, seed: 0.025, straw: 0, lime: true, origP: 1.040, peakM: "Dez", peakF: 1.10, tip: "0 kg N in PF & nur 0,6 Kipper/ha — deutlich entspannter zu fahren als Karotten!" },
-      { name: "Grüne Bohnen", id: "GREENBEAN", icon: "🫛", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, plant: "Apr–Jun", harv: "Jul–Dez", lps: 0.6975, seed: 0.028, straw: 0, lime: true, origP: 0.720, peakM: "Aug", peakF: 1.05, tip: "Nur 0,45 Kipper/ha — wenig Transportaufwand trotz Spezialernter." },
-      { name: "Spinat", id: "SPINACH", icon: "🥬", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, plant: "Mär–Mai", harv: "Mai–Nov", lps: 2.310, seed: 0.001, straw: 0, lime: true, origP: 0.220, peakM: "Aug", peakF: 1.05, tip: "1,5 Kipper/ha, schneller Wuchs (2 Ernten möglich!), hoher N-Bedarf (150–170 kg)." },
+      { name: "Zuckerrüben", id: "SUGARBEET", icon: "🟣", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, plant: "Mär–Apr", harv: "Okt–Nov", lps: 5.780, seed: 0.0034, straw: 0, lime: true, origP: 0.172, peakM: "Dez", peakF: 1.15, tip: "Hoher Abfahr-Aufwand, aber geringe Saatgutkosten. Auf Geistal auch BGA-fähig!" },
+      { name: "Karotten", id: "CARROT", icon: "🥕", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, plant: "Apr–Jul", harv: "Aug–Nov", lps: 7.700, seed: 0.001, straw: 0, lime: true, origP: 0.132, peakM: "Jan", peakF: 1.15, tip: "Höchstes Gemüse-Volumen pro ha! Moderater N-Bedarf, auch BGA- & Kaninchenfutter." },
+      { name: "Pastinaken", id: "PARSNIP", icon: "🥕", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, plant: "Apr–Jun", harv: "Aug–Nov", lps: 6.950, seed: 0.001, straw: 0, lime: true, origP: 0.131, peakM: "Jan", peakF: 1.15, tip: "Gleiche Technik wie Karotten, etwas kompakter beim Abfahren." },
+      { name: "Rote Bete", id: "BEETROOT", icon: "🔴", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, plant: "Apr–Jun", harv: "Aug–Nov", lps: 5.780, seed: 0.004, straw: 0, lime: true, origP: 0.122, peakM: "Jan", peakF: 1.15, tip: "Weniger Abfahr-Volumen als Karotten/Pastinaken bei gleicher Erntetechnik." },
+      { name: "Erbsen", id: "PEA", icon: "🫛", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, pfLeg: true, plant: "Mär–Apr", harv: "Jun–Okt", lps: 0.960, seed: 0.025, straw: 0, lime: true, origP: 1.040, peakM: "Dez", peakF: 1.10, tip: "0 kg N in PF & sehr kompaktes Volumen — deutlich entspannter als Wurzelgemüse!" },
+      { name: "Grüne Bohnen", id: "GREENBEAN", icon: "🫛", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, plant: "Apr–Jun", harv: "Jul–Dez", lps: 0.6975, seed: 0.028, straw: 0, lime: true, origP: 0.720, peakM: "Aug", peakF: 1.05, tip: "Sehr wenig Abfahr-Volumen trotz Spezialernter. Langes Erntefenster bis Dez." },
+      { name: "Spinat", id: "SPINACH", icon: "🥬", mod: false, cat: "root", wc: "ROOT_VEGETABLE", seas: 1.00, plant: "Mär–Mai", harv: "Mai–Nov", lps: 2.310, seed: 0.001, straw: 0, lime: true, origP: 0.220, peakM: "Aug", peakF: 1.05, tip: "Schneller Wuchs (2 Ernten/Jahr möglich!), aber hoher N-Bedarf (150–170 kg)." },
 
       // Spezialkulturen
-      { name: "Baumwolle", id: "COTTON", icon: "☁️", mod: false, cat: "special", wc: "SPECIAL_CROP", seas: 1.00, plant: "Feb–Mär", harv: "Sep–Nov", lps: 0.497, seed: 0.003, straw: 0, lime: true, origP: 1.252, peakM: "Mär", peakF: 1.11, tip: "Teurer Spezialernter, dafür kompakte Ballen (wenig Abfahr-Stress). Fixe Saat in PF." },
-      { name: "Reis (Nassreis)", id: "RICE", icon: "🌾", mod: false, cat: "special", wc: "SPECIAL_CROP", seas: 1.00, plant: "Apr–Mai", harv: "Jul–Sep", lps: 0.660, seed: 0.001, straw: 0, lime: true, origP: 1.100, peakM: "Jul", peakF: 1.05, tip: "Braucht geflutetes Reisfeld + Setzlinge. Fixe Saatstärke in PF." },
-      { name: "Zuckerrohr", id: "SUGARCANE", icon: "🎋", mod: false, cat: "special", wc: "SPECIAL_CROP", seas: 1.00, regrows: true, plant: "Mär–Apr", harv: "Okt–Nov", lps: 11.340, seed: 1.20, straw: 0, lime: true, origP: 0.119, peakM: "Jul", peakF: 1.05, tip: "Wächst nach (spart Saatgut), aber extrem hohes Volumen (7,4 Kipper/ha!)." }
+      { name: "Baumwolle", id: "COTTON", icon: "☁️", mod: false, cat: "special", wc: "SPECIAL_CROP", seas: 1.00, plant: "Feb–Mär", harv: "Sep–Nov", lps: 0.497, seed: 0.003, straw: 0, lime: true, origP: 1.252, peakM: "Mär", peakF: 1.11, tip: "Teurer Vollernter, dafür kompakte Ballen (wenig Abfahr-Stress). Fixe Saat in PF." },
+      { name: "Reis (Nassreis)", id: "RICE", icon: "🌾", mod: false, cat: "special", wc: "SPECIAL_CROP", seas: 1.00, plant: "Apr–Mai", harv: "Jul–Sep", lps: 0.660, seed: 0.001, straw: 0, lime: true, origP: 1.100, peakM: "Jul", peakF: 1.05, tip: "Braucht angelegtes, geflutetes Reisfeld + Setzlinge. Fixe Saatstärke in PF." },
+      { name: "Zuckerrohr", id: "SUGARCANE", icon: "🎋", mod: false, cat: "special", wc: "SPECIAL_CROP", seas: 1.00, regrows: true, plant: "Mär–Apr", harv: "Okt–Nov", lps: 11.340, seed: 1.20, straw: 0, lime: true, origP: 0.119, peakM: "Jul", peakF: 1.05, tip: "Wächst nach (spart Saatgut), aber extrem hohes Volumen & langsame Ernte!" }
     ];
 
-    const WC_LABELS = {
-      COMBINE_STANDARD: "Mähdrusch",
-      MAIZE_SUNFLOWER: "Reihenkultur",
-      ROOT_VEGETABLE: "Hackfrucht/Gemüse",
-      SPECIAL_CROP: "Spezialkultur"
+    const WC_META = {
+      COMBINE_STANDARD: { label: "Mähdrusch", cls: "badge-wc-combine" },
+      MAIZE_SUNFLOWER:  { label: "Reihenkultur", cls: "badge-wc-maize" },
+      ROOT_VEGETABLE:   { label: "Hackfrucht/Gemüse", cls: "badge-wc-root" },
+      SPECIAL_CROP:     { label: "Spezialkultur", cls: "badge-wc-special" }
     };
 
     let diffMult = 1.0;
@@ -325,7 +317,14 @@
     function fmtEur(v) { return Math.round(v).toLocaleString("de-DE") + " €"; }
     function fmtNum(v) { return Math.round(v).toLocaleString("de-DE"); }
 
-    function calcCrop(c) {
+    function getTrailerLiters() {
+      const el = document.getElementById("trailerSize");
+      const val = parseFloat(el ? el.value : 30);
+      if (isNaN(val) || val < 1) return 30000;
+      return val * 1000;
+    }
+
+    function calcCrop(c, trailerLiters) {
       const yHa = c.lps * 10000.0 * 1.95;
       let seedC = c.seed * 10000.0 * SEED_P;
       if (c.regrows) seedC = seedC / 4.0;
@@ -349,7 +348,8 @@
         }
         const clsTarget = MEDIAN_HA * effM * c.seas;
         const origNet = (yHa * c.origP + strawVal) - costHa;
-        const effTarget = Math.max(clsTarget * 0.90, Math.min(clsTarget * 1.10, origNet));
+        // Aktualisierter Character Corridor (+/- 5% Soft-Band aus BE v5)
+        const effTarget = Math.max(clsTarget * 0.95, Math.min(clsTarget * 1.05, origNet));
         const needRev = Math.max(clsTarget * 0.35, effTarget + costHa - strawVal);
         const maxR = c.grassCap ? 1.50 : 10.0;
         basePrice = Math.max(c.origP * 0.10, Math.min(c.origP * maxR, needRev / yHa));
@@ -361,7 +361,7 @@
       const revHa = yHa * activePrice + strawEff;
       const netHa = revHa - costHa;
       const deltaPct = Math.round(((basePrice / c.origP) - 1.0) * 100);
-      const trailers = yHa / 30000.0;
+      const trailers = yHa / trailerLiters;
 
       return { yHa, costHa, strawEff, activePrice, netHa, deltaPct, trailers };
     }
@@ -369,20 +369,11 @@
     function render() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const sortBy = document.getElementById("sortSelect").value;
+      const trailerL = getTrailerLiters();
+      const trailerM3 = Math.round(trailerL / 1000);
+      document.getElementById("thKipperSub").textContent = `1,95× · ${trailerM3} m³ Kipper`;
 
-      const computed = CROPS.map(c => ({ ...c, ...calcCrop(c) }));
-
-      // Update Top KPIs
-      const grains = computed.filter(c => c.wc === "COMBINE_STANDARD" && !c.grassCap).sort((a, b) => b.netHa - a.netHa);
-      const roots = computed.filter(c => c.wc === "ROOT_VEGETABLE").sort((a, b) => b.netHa - a.netHa);
-      if (grains[0]) {
-        document.getElementById("kpiGrain").textContent = `${grains[0].name} · ${fmtEur(grains[0].netHa)}/ha`;
-        document.getElementById("kpiGrainSub").textContent = `${fmtNum(grains[0].yHa)} L/ha · ${fmtEur(grains[0].activePrice * 1000)}/1k`;
-      }
-      if (roots[0]) {
-        document.getElementById("kpiRoot").textContent = `${roots[0].name} · ${fmtEur(roots[0].netHa)}/ha`;
-        document.getElementById("kpiRootSub").textContent = `${fmtNum(roots[0].yHa)} L/ha · ${roots[0].trailers.toFixed(1)} Kipper/ha`;
-      }
+      const computed = CROPS.map(c => ({ ...c, ...calcCrop(c, trailerL) }));
 
       let filtered = computed.filter(c => {
         if (activeCat === "mod" && !c.mod) return false;
@@ -405,6 +396,7 @@
       }
 
       tbody.innerHTML = filtered.map(c => {
+        const wm = WC_META[c.wc] || WC_META.COMBINE_STANDARD;
         const deltaHtml = beMode === "orig"
           ? `<span class="sub-line">Originalpreis</span>`
           : `<span class="${c.deltaPct > 2 ? 'val-pos' : (c.deltaPct < -15 ? 'val-warn' : 'sub-line')}">${c.deltaPct > 0 ? '+' : ''}${c.deltaPct} % ggü. Orig.</span>`;
@@ -419,7 +411,7 @@
                   <div class="c-name">${c.name}</div>
                   <div class="c-tags">
                     ${c.mod ? '<span class="badge-mod">★ Geistal</span>' : '<span class="badge-std">Basis</span>'}
-                    <span class="badge-cls">${WC_LABELS[c.wc]}</span>
+                    <span class="${wm.cls}">${wm.label}</span>
                   </div>
                 </div>
               </div>
@@ -430,7 +422,7 @@
             </td>
             <td style="white-space:nowrap;">
               <div class="mono" style="font-weight:700;">${fmtNum(c.yHa)} L</div>
-              <div class="sub-line">~${c.trailers.toFixed(1)} Kipper (30 m³)${c.straw > 0 ? ' · +Stroh' : ''}</div>
+              <div class="sub-line">~${c.trailers.toFixed(1)} Kipper (${trailerM3} m³)${c.straw > 0 ? ' · +Stroh' : ''}</div>
             </td>
             <td style="white-space:nowrap;">
               <div class="mono" style="font-weight:700;">${fmtEur(c.activePrice * 1000)}</div>
@@ -484,6 +476,7 @@
       });
     });
 
+    document.getElementById("trailerSize").addEventListener("input", render);
     document.getElementById("searchInput").addEventListener("input", render);
     document.getElementById("sortSelect").addEventListener("change", render);
     render();
