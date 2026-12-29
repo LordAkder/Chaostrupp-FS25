@@ -7,7 +7,7 @@
   <meta name="description" content="Alle Tierarten auf der Geistal mit Kosten, Erlös, Futterverbrauch, Futtergruppen, Balanced Economy, Balanced Prices (Stallplatzkosten) &amp; Enhanced Animal System (EAS)." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Chaostrupp-FS25 — Tiere, Futter &amp; Stallkosten (Geistal)" />
-  <meta property="og:description" content="Kompletter Tier-Guide für unseren Geistal-Server (Normal): Kauf/Verkauf, Futterverbrauch, Futtergruppen, Stallplatz-Amortisation &amp; Balanced-Economy-Check." />
+  <meta property="og:description" content="Kompletter Tier-Guide für unseren Geistal-Server (Schwer · BE Entspannt): Kauf/Verkauf, Futterverbrauch, Futtergruppen, Stallplatz-Amortisation &amp; Balanced-Economy-Check." />
   <meta property="og:image" content="https://lordakder.github.io/Chaostrupp-FS25/assets/preview-pf.png" />
   <meta name="theme-color" content="#3b82f6" />
   <link rel="stylesheet" href="../assets/theme.css" />
@@ -188,8 +188,8 @@
       <div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <span class="pill">Geistal v1.5.1.0</span>
-          <span class="pill">Wirtschaft: Normal</span>
-          <span class="pill">Balanced Economy (Map-Neutral)</span>
+          <span class="pill">Wirtschaft: Schwer</span>
+          <span class="pill">Balanced Economy: Entspannt (7.500 €/ha)</span>
           <span class="pill">Balanced Prices</span>
           <span class="pill">Enhanced Animal System</span>
         </div>
@@ -219,28 +219,28 @@
       </h2>
       <div class="grid-6">
         <div class="barn-card">
-          <div class="barn-name">🐄 Rinder (Gülle)</div>
-          <div class="barn-price">5.300 €</div>
-          <div class="barn-sub">pro Platz · +200k € Roboter</div>
+          <div class="barn-name">🐄 Rinder (Milch)</div>
+          <div class="barn-price">6.270 €</div>
+          <div class="barn-sub">pro Platz · +200k € Roboter · -15 % Tiefstreu</div>
         </div>
         <div class="barn-card">
           <div class="barn-name">🐂 Rinder (Basis)</div>
-          <div class="barn-price">2.140 €</div>
-          <div class="barn-sub">pro Platz (ohne Gülle)</div>
+          <div class="barn-price">2.350 €</div>
+          <div class="barn-sub">pro Platz · +20 % mit Gülle</div>
         </div>
         <div class="barn-card">
           <div class="barn-name">🐎 Pferde</div>
-          <div class="barn-price">7.400 €</div>
+          <div class="barn-price">7.600 €</div>
           <div class="barn-sub">pro Platz · höchster Invest</div>
         </div>
         <div class="barn-card">
           <div class="barn-name">🐑 Schafe / Ziegen</div>
-          <div class="barn-price">1.640 €</div>
+          <div class="barn-price">1.720 €</div>
           <div class="barn-sub">pro Platz</div>
         </div>
         <div class="barn-card">
           <div class="barn-name">🐖 Schweine</div>
-          <div class="barn-price">1.000 €</div>
+          <div class="barn-price">1.340 €</div>
           <div class="barn-sub">pro Platz</div>
         </div>
         <div class="barn-card">
@@ -250,7 +250,7 @@
         </div>
       </div>
       <p style="margin:10px 0 0; font-size:11.5px; color:var(--muted);">
-        <strong>Mengenrabatt (BalancedPrices):</strong> Ställe mit mehr als 120 Tieren bekommen automatisch bis zu <strong>-35 %</strong> Preisnachlass pro Platz (ab 620 Tieren). Ställe mit &lt; 6 Tieren (Kälberiglus) sowie <strong>Kaninchenställe</strong> werden von BalancedPrices ignoriert. Toleranzband: ±25 %.
+        <strong>Ausstattungs-Faktoren (BalancedPrices):</strong> Basis ist <code>baseMaxNumAnimals</code> (Indoor-Kapazität). <strong>Manuelles Wasser: -20 %</strong> · <strong>Milchvieh-Tiefstreu (ohne Gülle): -15 %</strong> · <strong>Basis-Rinder mit Gülle: +20 %</strong> · <strong>Fütterungsroboter: +200.000 €</strong> · <strong>Multi-Funktions-Höfe</strong> (mit Silo/Farmhaus/Produktion/Werkstatt) ohne Obergrenze. <strong>Mengenrabatt:</strong> ab &gt; 120 Tieren bis max. <strong>-35 %</strong> (ab 620 Tieren). Ställe &lt; 6 Tiere (Kälberiglus) &amp; Kaninchenställe werden ignoriert.
       </p>
     </section>
 
@@ -261,16 +261,28 @@
           <div>
             <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Wirtschaftsschwierigkeit</div>
             <div class="seg-group" id="diffGroup">
-              <button class="seg-btn" data-diff="1.0">Schwer (1,0×)</button>
-              <button class="seg-btn active" data-diff="1.8">Normal (1,8×)</button>
+              <button class="seg-btn active" data-diff="1.0">Schwer (1,0×)</button>
+              <button class="seg-btn" data-diff="1.8">Normal (1,8×)</button>
               <button class="seg-btn" data-diff="3.0">Einfach (3,0×)</button>
             </div>
           </div>
           <div>
-            <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Preis-Berechnung</div>
+            <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">BE Preisniveau (60.000 €/ha)</div>
             <div class="seg-group" id="modeGroup">
-              <button class="seg-btn active" data-mode="be">Balanced Economy (Map-Neutral 100%)</button>
-              <button class="seg-btn" data-mode="orig">Geistal Original (ohne BE)</button>
+              <button class="seg-btn" data-mode="map_neutral">Karten-Std. (4.805 €)</button>
+              <button class="seg-btn active" data-mode="roi_casual">Entspannt · 8 J. (7.500 €)</button>
+              <button class="seg-btn" data-mode="roi_balanced">Ausgewogen · 12 J.</button>
+              <button class="seg-btn" data-mode="roi_realistic">Realistisch · 18 J.</button>
+              <button class="seg-btn" data-mode="orig">Original (ohne BE)</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Veredlungs-Bonus</div>
+            <div class="seg-group" id="bonusGroup">
+              <button class="seg-btn" data-bonus="1.00">100 %</button>
+              <button class="seg-btn" data-bonus="1.15">115 %</button>
+              <button class="seg-btn active" data-bonus="1.30">130 % (Std.)</button>
+              <button class="seg-btn" data-bonus="1.50">150 %</button>
             </div>
           </div>
         </div>
@@ -298,7 +310,7 @@
           <thead>
             <tr>
               <th class="sortable" data-sort="name">Tierart &amp; Rassen<span class="sort-ind">⇅</span></th>
-              <th class="sortable" data-sort="sell">Kauf / Verkauf (Peak)<span class="sort-ind">⇅</span><div class="th-sub">Tierwert (unabhängig v. Schw.)</div></th>
+              <th class="sortable" data-sort="sell">Kauf / Verkauf (Peak)<span class="sort-ind">⇅</span><div class="th-sub">BE skaliert mit Schw. &amp; Niveau</div></th>
               <th class="sortable" data-sort="food">Bedarf / Monat<span class="sort-ind">⇅</span><div class="th-sub">Erwachsenes Tier</div></th>
               <th class="sortable" data-sort="out">Output / Monat<span class="sort-ind">⇅</span><div class="th-sub">inkl. Mist / Gülle</div></th>
               <th class="sortable sort-desc" data-sort="net">Jahres-Bilanz / Tier<span class="sort-ind">▼</span><div class="th-sub">Erlös · Futter · Netto</div></th>
@@ -592,153 +604,234 @@
     // FS25_BalancedEconomy & FS25_BalancedPrices
     // Basis-Preise (Schwer = 1.0x): MILK 0.70, BUFFALOMILK 3.50, GOATMILK 2.82, WOOL 0.94, EGG 1.12
     // Futter-Basispreise (Schwer): TMR ~0.088/L (50% Silage 0.121 + 35% Heu 0.056 + 15% Stroh 0.041),
-    // Schwein ~0.406/L, Schaf ~0.052/L, Huhn ~0.337/L, Pferd ~0.342/L, Kaninchen ~0.145/L
-    const BASE_MARGIN_HA = 4500; // Map-Neutral Referenz (Schwer)
-    const ANIMAL_BONUS = 1.30;   // 130% Standard
+    // Exakte Geistal v1.5.1.0 + Balanced Economy (60.000 €/ha Landpreis-ROI, Karte = 4.805 €/ha) + BalancedPrices (v2 Stallplätze)
+    const MAP_NEUTRAL_HA = 4805.0;
+    const LAND_PRICE_HA = 60000.0;
+    const PRICE_LEVEL_TARGETS = {
+      map_neutral: MAP_NEUTRAL_HA,
+      roi_casual: Math.round(LAND_PRICE_HA / 8.0),     // 7.500 €/ha
+      roi_balanced: Math.round(LAND_PRICE_HA / 12.0),  // 5.000 €/ha
+      roi_realistic: Math.round(LAND_PRICE_HA / 18.0)  // 3.333 €/ha
+    };
 
     const ANIMALS = [
       {
-        name: "Milchkühe", breeds: "Holstein, Braunvieh", icon: "🐄", cat: "cattle", mod: false,
-        buyYoung: 200, buyAdult: 2700, sellPeakOrig: 2800, sellPeakBE: 2450, peakAge: 60,
+        lcKey: "cow_dairy", name: "Milchkühe", breeds: "Holstein, Braunvieh", icon: "🐄", cat: "cattle", mod: false,
+        beRole: "prod", prodHaEq: 0.30, meatHaEq: 0.26, minCycleY: 1.0,
+        buyYoung: 200, buyAdult: 2700, sellPeakOrig: 2800, peakAge: 60,
         foodM: 350, strawM: 190, waterM: 115,
         outLabel: "Milch", outUnit: "L", outM: 320, isMilk: true, manureM: 400, slurryM: 500,
-        prodPriceOrig: 0.70, prodPriceBE_EAS: 0.76, prodPriceBE_NOEAS: 0.59,
-        feedPriceL: 0.088, barnSlot: 5300, barnLabel: "5.300 € (Gülle)",
+        prodPriceOrig: 0.70, feedPriceL: 0.088, beFeedPriceL: 0.0872,
+        barnSlot: 6270, barnLabel: "6.270 € (Milch)",
         repro: "Ab 16m · 10m Tragezeit · 1 Kalb (98%)",
-        note: "Milch erst ab 24m (Peak 60–72m). Mit EAS 2 Monate vor Geburt trocken → regelmäßiges Kalben nötig!",
+        note: "Milch erst ab 24m (Peak 60–72m). Mit EAS 2 Monate vor Geburt trocken → regelmäßiges Kalben nötig! Tiefstreu-Stall (ohne Gülle) spart -15 % Stallkosten.",
         status: "ok"
       },
       {
-        name: "Mastrinder", breeds: "Angus, Limousin, Highland", icon: "🐂", cat: "cattle", mod: false,
-        buyYoung: 300, buyAdult: 4000, sellPeakOrig: 4500, sellPeakBE: 3550, peakAge: 20,
+        lcKey: "cow_beef", name: "Mastrinder", breeds: "Angus, Limousin, Highland", icon: "🐂", cat: "cattle", mod: false,
+        beRole: "meat", haEq: 0.26, minCycleY: 1.0,
+        buyYoung: 300, buyAdult: 4000, sellPeakOrig: 4500, peakAge: 20,
         foodM: 600, foodMaxM: 975, strawM: 300, waterM: 115,
         outLabel: "Schlachtverkauf (20m)", outUnit: "", outM: 0, isMilk: false, manureM: 600, slurryM: 500,
-        prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
-        feedPriceL: 0.056, barnSlot: 2140, barnLabel: "2.140 € (Basis)",
+        prodPriceOrig: 0, feedPriceL: 0.056, beFeedPriceL: 0.0872,
+        barnSlot: 2350, barnLabel: "2.350 € (Basis)",
         repro: "Ab 16m · 10m Tragezeit · 1 Kalb (15 € Besamung)",
-        note: "Futter: Klee-/Luzerne-Heu (80 %) oder Gras-Heu reicht (TMR unnötig!). Peak bei 20m verkaufen — ab 28m fressen sie 975 L/m!",
+        note: "Futter: Klee-/Luzerne-Heu (80 %) oder Gras-Heu reicht (TMR unnötig!). Peak bei 20m verkaufen — ab 28m fressen sie 975 L/m! Mit Gülle +20 % Stallpreis.",
         status: "warn"
       },
       {
-        name: "Brahman-Rind", breeds: "Brahman (DLC / Geistal)", icon: "🐃", cat: "cattle", mod: true,
-        buyYoung: 300, buyAdult: 4300, sellPeakOrig: 5500, sellPeakBE: 4100, peakAge: 24,
+        lcKey: "cow_brahman", name: "Brahman-Rind", breeds: "Brahman (DLC / Geistal)", icon: "🐃", cat: "cattle", mod: true,
+        beRole: "meat", haEq: 0.26, minCycleY: 1.0,
+        buyYoung: 300, buyAdult: 4300, sellPeakOrig: 5500, peakAge: 24,
         foodM: 650, foodMaxM: 975, strawM: 300, waterM: 115,
         outLabel: "Schlachtverkauf (24m)", outUnit: "", outM: 0, isMilk: false, manureM: 600, slurryM: 500,
-        prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
-        feedPriceL: 0.056, barnSlot: 2140, barnLabel: "2.140 € (Basis)",
+        prodPriceOrig: 0, feedPriceL: 0.056, beFeedPriceL: 0.0872,
+        barnSlot: 2350, barnLabel: "2.350 € (Basis)",
         repro: "Ab 18m · 10m Tragezeit · 1 Kalb (15 € Besamung)",
         note: "Wie Mastrinder: Mit Heu/Klee-Heu füttern (spart ~36 % vs. TMR). Peak bei 24m verkaufen (ab 28m ebenfalls 975 L/m)!",
         status: "warn"
       },
       {
-        name: "Wasserbüffel", breeds: "Wasserbüffel", icon: "🐃", cat: "cattle", mod: false,
-        buyYoung: 200, buyAdult: 1500, sellPeakOrig: 2000, sellPeakBE: 2000, peakAge: 60,
+        lcKey: "buffalo", name: "Wasserbüffel", breeds: "Wasserbüffel", icon: "🐃", cat: "cattle", mod: false,
+        beRole: "prod", prodHaEq: 0.30, meatHaEq: 0.26, minCycleY: 1.0,
+        buyYoung: 200, buyAdult: 1500, sellPeakOrig: 2000, peakAge: 60,
         foodM: 700, strawM: 190, waterM: 115,
         outLabel: "Büffelmilch", outUnit: "L", outM: 60, isMilk: true, manureM: 380, slurryM: 500,
-        prodPriceOrig: 3.50, prodPriceBE_EAS: 4.62, prodPriceBE_NOEAS: 3.47,
-        feedPriceL: 0.088, barnSlot: 5300, barnLabel: "5.300 € (Gülle)",
+        prodPriceOrig: 3.50, feedPriceL: 0.088, beFeedPriceL: 0.0872,
+        barnSlot: 6270, barnLabel: "6.270 € (Milch)",
         repro: "Ab 24m · 10m Tragezeit · 1 Kalb",
         note: "Frisst doppelt so viel wie Milchkuh (700 L/m) & gibt erst ab 25m Milch (60 L erst ab 60m!). Büffelmilch extrem wertvoll.",
         status: "warn"
       },
       {
-        name: "Schweine", breeds: "Landrasse, Bentheimer, Berkshire", icon: "🐖", cat: "pig", mod: false,
-        buyYoung: 200, buyAdult: 2000, sellPeakOrig: 2500, sellPeakBE: 1080, peakAge: 12,
+        lcKey: "pig", name: "Schweine", breeds: "Landrasse, Bentheimer, Berkshire", icon: "🐖", cat: "pig", mod: false,
+        beRole: "meat", haEq: 0.11, haEqEas: 0.085, skipBuyOnEas: true, minCycleY: 0.5,
+        buyYoung: 200, buyAdult: 2000, sellPeakOrig: 2500, peakAge: 12,
         foodM: 120, strawM: 40, waterM: 30,
         outLabel: "Mast & Ferkelzucht (12m)", outUnit: "", outM: 0, isMilk: false, manureM: 150, slurryM: 130,
-        prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
-        feedPriceL: 0.406, barnSlot: 1000, barnLabel: "1.000 €/Platz",
+        prodPriceOrig: 0, feedPriceL: 0.406, beFeedPriceL: 0.406,
+        barnSlot: 1340, barnLabel: "1.340 €/Platz",
         repro: "Ab 6m · 4m Tragezeit · EAS: 8–12 Ferkel!",
-        note: "BE+EAS-Fix aktiv: Strafferes haEq (0,085) & gleichmäßige Preiskurve (Peak ~1.080 €) wegen hoher EAS-Wurfgröße.",
+        note: "BE+EAS aktiv: Strafferes haEq (0,085) & gleichmäßige Preiskurve wegen hoher EAS-Wurfgröße (Peak ~1.413 € auf BE Entspannt).",
         status: "ok"
       },
       {
-        name: "Wollschafe", breeds: "Landrasse, Steinschaf, Bergschaf, Welsh", icon: "🐑", cat: "sheep", mod: false,
-        buyYoung: 100, buyAdult: 1000, sellPeakOrig: 500, sellPeakBE: 500, peakAge: 36,
+        lcKey: "sheep", name: "Wollschafe", breeds: "Landrasse, Steinschaf, Bergschaf, Welsh", icon: "🐑", cat: "sheep", mod: false,
+        beRole: "prod", prodHaEq: 0.08, meatHaEq: 0.07, minCycleY: 1.0,
+        buyYoung: 100, buyAdult: 1000, sellPeakOrig: 500, peakAge: 36,
         foodM: 100, strawM: 20, waterM: 40,
         outLabel: "Wolle", outUnit: "L", outM: 120, isMilk: false, manureM: 40, slurryM: 0,
-        prodPriceOrig: 0.94, prodPriceBE_EAS: 0.37, prodPriceBE_NOEAS: 0.37,
-        feedPriceL: 0.052, barnSlot: 1640, barnLabel: "1.640 €/Platz",
+        prodPriceOrig: 0.94, feedPriceL: 0.052, beFeedPriceL: 0.054,
+        barnSlot: 1720, barnLabel: "1.720 €/Platz",
         repro: "Ab 8m · 5m Tragezeit · EAS: 1–3 Lämmer",
         note: "Sehr pflegeleicht (Gras/Heu = 100 %). BE senkt Rohwolle-Preis deutlich (Weiterverarbeitung zu Stoff/Kleidung lohnt!).",
         status: "ok"
       },
       {
-        name: "Milchziegen", breeds: "Ziege (GOAT)", icon: "🐐", cat: "sheep", mod: false,
-        buyYoung: 150, buyAdult: 1500, sellPeakOrig: 1800, sellPeakBE: 1450, peakAge: 36,
+        lcKey: "goat", name: "Milchziegen", breeds: "Ziege (GOAT)", icon: "🐐", cat: "sheep", mod: false,
+        beRole: "prod", prodHaEq: 0.08, meatHaEq: 0.07, minCycleY: 1.0,
+        buyYoung: 150, buyAdult: 1500, sellPeakOrig: 1800, peakAge: 36,
         foodM: 100, strawM: 40, waterM: 40,
         outLabel: "Ziegenmilch (Paletten)", outUnit: "L", outM: 50, isMilk: true, manureM: 80, slurryM: 0,
-        prodPriceOrig: 2.82, prodPriceBE_EAS: 1.18, prodPriceBE_NOEAS: 0.89,
-        feedPriceL: 0.052, barnSlot: 1640, barnLabel: "1.640 €/Platz",
+        prodPriceOrig: 2.82, feedPriceL: 0.052, beFeedPriceL: 0.054,
+        barnSlot: 1720, barnLabel: "1.720 €/Platz",
         repro: "Ab 8m · 5m Tragezeit · EAS: Laktation!",
         note: "Ziegenmilch erst ab 12m (Peak 36–60m). Günstigstes Futter (Gras/Heu), hoher Literpreis. Mit EAS Laktationskurve aktiv.",
         status: "ok"
       },
       {
-        name: "Legehennen", breeds: "Huhn (CHICKEN)", icon: "🐔", cat: "poultry", mod: false,
-        buyYoung: 5, buyAdult: 80, sellPeakOrig: 75, sellPeakBE: 75, peakAge: 12,
+        lcKey: "chicken", name: "Legehennen", breeds: "Huhn (CHICKEN)", icon: "🐔", cat: "poultry", mod: false,
+        beRole: "prod", prodHaEq: 0.015, meatHaEq: 0.015, minCycleY: 0.5,
+        buyYoung: 5, buyAdult: 80, sellPeakOrig: 75, peakAge: 12,
         foodM: 12, strawM: 8, waterM: 6,
         outLabel: "Eier", outUnit: "L", outM: 25, isMilk: false, manureM: 16, slurryM: 0,
-        prodPriceOrig: 1.12, prodPriceBE_EAS: 0.455, prodPriceBE_NOEAS: 0.455,
-        feedPriceL: 0.337, barnSlot: 285, barnLabel: "285 €/Platz",
+        prodPriceOrig: 1.12, feedPriceL: 0.337, beFeedPriceL: 0.337,
+        barnSlot: 285, barnLabel: "285 €/Platz",
         repro: "Ab 6m · 2m Dauer · EAS: 1–3 Küken",
-        note: "Sauber gebalanced: Eierpreis orientiert sich an Hühnern (25 L/m → ~820 €/1.000 L auf Normal). Günstige Stallplätze!",
+        note: "Sauber gebalanced: Eierpreis orientiert sich an Hühnern (25 L/m) & skaliert mit BE-Niveau + Veredlungs-Bonus. Günstige Stallplätze!",
         status: "ok"
       },
       {
-        name: "Enten", breeds: "Ente (Geistal / Susi & Wingi)", icon: "🦆", cat: "poultry", mod: true,
-        buyYoung: 15, buyAdult: 300, sellPeakOrig: 300, sellPeakBE: 300, peakAge: 3,
+        lcKey: "duck", name: "Enten", breeds: "Ente (Geistal / Susi & Wingi)", icon: "🦆", cat: "poultry", mod: true,
+        beRole: "dual", eggAnchor: true, minCycleY: 0.5,
+        buyYoung: 15, buyAdult: 300, sellPeakOrig: 300, peakAge: 3,
         foodM: 10, strawM: 5, waterM: 1,
         outLabel: "Eier + Verkauf (3m)", outUnit: "L", outM: 13, isMilk: false, manureM: 5, slurryM: 0,
-        prodPriceOrig: 1.12, prodPriceBE_EAS: 0.455, prodPriceBE_NOEAS: 0.455,
-        feedPriceL: 0.337, barnSlot: 285, barnLabel: "285 €/Platz",
+        prodPriceOrig: 1.12, feedPriceL: 0.337, beFeedPriceL: 0.337,
+        barnSlot: 285, barnLabel: "285 €/Platz",
         repro: "Ab 6m · 4m Dauer · Im Hühnerstall",
-        note: "Zweinutzung: Halbe Eiermenge (13 L/m), dafür bleibt der starke 300 € Verkaufspreis (ab 3m) durch das BE-Update erhalten!",
+        note: "Zweinutzung: Halbe Eiermenge (13 L/m), dafür skaliert der starke 300 € Verkaufspreis (ab 3m) sauber mit Schwierigkeit & BE-Niveau!",
         status: "ok"
       },
       {
-        name: "Pferde", breeds: "8 Rassen (identische Werte)", icon: "🐎", cat: "other", mod: false,
-        buyYoung: 500, buyAdult: 5000, sellPeakOrig: 20000, sellPeakBE: 18500, peakAge: 36,
+        lcKey: "horse", name: "Pferde", breeds: "8 Rassen (identische Werte)", icon: "🐎", cat: "other", mod: false,
+        beRole: "meat", haEq: 0.45, minCycleY: 1.0,
+        buyYoung: 500, buyAdult: 5000, sellPeakOrig: 20000, peakAge: 36,
         foodM: 800, strawM: 800, waterM: 100,
         outLabel: "Training & Verkauf (36m)", outUnit: "", outM: 0, isMilk: false, manureM: 1600, slurryM: 0,
-        prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
-        feedPriceL: 0.342, barnSlot: 7400, barnLabel: "7.400 €/Platz",
+        prodPriceOrig: 0, feedPriceL: 0.342, beFeedPriceL: 0.343,
+        barnSlot: 7600, barnLabel: "7.600 €/Platz",
         repro: "Ab 22m · 11m Tragezeit · 1 Fohlen",
-        note: "Hoher Futter- & Strohbedarf (je 800 L/m) + tägliches Reiten für max. Verkaufswert (Peak bei 36m). Viel Mist (1.600 L/m)!",
+        note: "Hoher Futter- & Strohbedarf (je 800 L/m) + tägliches Reiten für max. Verkaufswert (Peak bei 36m: ~23.250 € auf BE Entspannt).",
         status: "ok"
       },
       {
-        name: "Kaninchen", breeds: "Kaninchen & Rammler (Geistal)", icon: "🐇", cat: "other", mod: true,
-        buyYoung: 110, buyAdult: 150, sellPeakOrig: 150, sellPeakBE: 64, peakAge: 4, breedNoBuy: true,
+        lcKey: "rabbit", name: "Kaninchen", breeds: "Kaninchen & Rammler (Geistal)", icon: "🐇", cat: "other", mod: true,
+        beRole: "meat", haEq: 0.020, haEqEas: 0.018, skipBuyAlways: true, breedNoBuy: true, minCycleY: 0.5,
+        buyYoung: 110, buyAdult: 150, sellPeakOrig: 150, peakAge: 4,
         foodM: 12, strawM: 8, waterM: 0,
         outLabel: "Zucht & Verkauf (4m)", outUnit: "", outM: 0, isMilk: false, manureM: 0, slurryM: 0,
-        prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
-        feedPriceL: 0.145, barnSlot: 0, barnLabel: "Map-Stallpreis",
+        prodPriceOrig: 0, feedPriceL: 0.145, beFeedPriceL: 0.0924,
+        barnSlot: 0, barnLabel: "Map-Stallpreis",
         repro: "Ab 8m · 2m Dauer · EAS: 0–3 Junge (Ø 1,4)",
-        note: "Zucht-Verkauf mit 4m (~64 € mit BE+EAS, 150 € orig.). Kein Wasser/Mist. Mit EAS deckt der Rammler (80 €) kostenlos (spart 5 €)!",
+        note: "Zucht-Verkauf mit 4m (skaliert mit BE + Schwierigkeit). Kein Wasser/Mist. Mit EAS deckt der Rammler (80 €) kostenlos!",
         status: "ok"
       },
       {
-        name: "Hähne", breeds: "Hahn (CHICKEN_ROOSTER)", icon: "🐓", cat: "poultry", mod: false,
-        buyYoung: 5, buyAdult: 50, sellPeakOrig: 50, sellPeakBE: 50, peakAge: 6,
+        lcKey: "rooster", name: "Hähne", breeds: "Hahn (CHICKEN_ROOSTER)", icon: "🐓", cat: "poultry", mod: false,
+        beRole: "dual", minCycleY: 0.5,
+        buyYoung: 5, buyAdult: 50, sellPeakOrig: 50, peakAge: 6,
         foodM: 8, strawM: 5, waterM: 4,
         outLabel: "Zucht-Trigger (EAS)", outUnit: "", outM: 0, isMilk: false, manureM: 10, slurryM: 0,
-        prodPriceOrig: 0, prodPriceBE_EAS: 0, prodPriceBE_NOEAS: 0,
-        feedPriceL: 0.337, barnSlot: 285, barnLabel: "285 €/Platz",
+        prodPriceOrig: 0, feedPriceL: 0.337, beFeedPriceL: 0.337,
+        barnSlot: 285, barnLabel: "285 €/Platz",
         repro: "Männlich (triggert kostenlose Brut)",
-        note: "Sauber als Zuchthahn erkannt (<=80 € Grenze): Behält 50 € Originalpreis und spart die EAS-Besamungsgebühr.",
+        note: "Sauber als Zuchthahn erkannt: Skaliert proportional mit BE-Niveau & Schwierigkeit und spart die EAS-Besamungsgebühr.",
         status: "ok"
       }
     ];
 
-    let diffMult = 1.8;
-    let priceMode = "be";
+    let diffMult = 1.0;
+    let priceMode = "roi_casual";
+    let animalBonus = 1.30;
     let activeCat = "all";
     let sortKey = "net";
     let sortDir = -1;
 
     function fmtEur(v) {
       return Math.round(v).toLocaleString("de-DE") + " €";
+    }
+
+    // Exakte Live-Berechnung nach BalancedEconomyAnimalBalancer.lua & applyAnimalProductBalancing()
+    function calcAnimal(a, easOn) {
+      const isBE = (priceMode !== "orig");
+      const targetHa = PRICE_LEVEL_TARGETS[priceMode] || MAP_NEUTRAL_HA;
+      const prodLevelScale = (targetHa / MAP_NEUTRAL_HA) * (animalBonus / 1.30) * diffMult;
+      const beFeedYear = a.foodM * 12 * a.beFeedPriceL;
+      const cycleY = Math.max(a.minCycleY, a.peakAge / 12.0);
+
+      let sellFactor = 1.0;
+      if (isBE) {
+        if (a.beRole === "meat") {
+          const haEq = (easOn && a.haEqEas != null) ? a.haEqEas : a.haEq;
+          const skipBuy = a.skipBuyAlways || (easOn && a.skipBuyOnEas);
+          const buyOff = skipBuy ? 0.0 : (a.buyYoung * 0.5);
+          const needed = ((targetHa * haEq * animalBonus * diffMult) + (beFeedYear * diffMult)) * cycleY + buyOff;
+          sellFactor = Math.max(0.25, Math.min(8.0, needed / Math.max(10.0, a.sellPeakOrig)));
+        } else if (a.beRole === "dual") {
+          sellFactor = Math.max(0.25, Math.min(8.0, prodLevelScale));
+        } else {
+          const meatCap = (((targetHa * a.meatHaEq * animalBonus) + beFeedYear) * diffMult * cycleY) + (a.buyYoung * 0.5);
+          const scaledTarget = Math.min(a.sellPeakOrig * prodLevelScale, meatCap);
+          sellFactor = Math.max(0.25, Math.min(8.0, scaledTarget / Math.max(10.0, a.sellPeakOrig)));
+        }
+      }
+
+      const sellPeak = Math.max(1, Math.round(a.sellPeakOrig * sellFactor));
+      // Arbitrage-Schutz (ARBITRAGE_MAX_RATIO = 0.90)
+      const buyAdultEff = isBE ? Math.max(a.buyAdult, Math.ceil(sellPeak / 0.90)) : a.buyAdult;
+
+      // Tierprodukt-Preis (Base 1.0x -> wird bei Erlös mit diffMult multipliziert)
+      let unitPriceBase = a.prodPriceOrig;
+      if (isBE && a.outM > 0) {
+        const src = a.eggAnchor ? ANIMALS.find(x => x.lcKey === "chicken") : a;
+        const srcFeedY = src.foodM * 12 * src.beFeedPriceL;
+        const srcOutY = src.outM * (src.isMilk && easOn ? 0.75 : 1.0) * 12;
+        const rawP = ((targetHa * src.prodHaEq * animalBonus) + srcFeedY) / Math.max(1.0, srcOutY);
+        unitPriceBase = Math.max(src.prodPriceOrig * 0.10, Math.min(src.prodPriceOrig * 10.0, rawP));
+      }
+
+      const foodCostYear = a.foodM * 12 * a.feedPriceL * diffMult;
+      let revYear = 0;
+      let outPerMonthEff = a.outM;
+      let revNote = "";
+
+      if (a.outM > 0) {
+        if (a.isMilk && easOn) outPerMonthEff = a.outM * 0.75;
+        revYear = outPerMonthEff * 12 * unitPriceBase * diffMult;
+        revNote = `${Math.round(unitPriceBase * 1000 * diffMult).toLocaleString("de-DE")} €/1.000 L`;
+      } else if (a.name === "Hähne") {
+        revYear = 0;
+        revNote = "Kein direkter Erlös";
+      } else {
+        const costBuy = a.breedNoBuy ? 0 : a.buyYoung;
+        revYear = (sellPeak - costBuy) / cycleY;
+        revNote = a.breedNoBuy ? `Nachzucht · ${a.peakAge} Mon.` : `Zyklus ${a.peakAge} Mon.`;
+      }
+
+      const netYear = revYear - foodCostYear;
+      const roiYears = (a.barnSlot > 0 && netYear > 20) ? (a.barnSlot / netYear) : null;
+      return { ...a, sellFactor, sellPeak, buyAdultEff, unitPriceBase, foodCostYear, revYear, outPerMonthEff, revNote, netYear, roiYears };
     }
 
     function updateSortHeaders() {
@@ -757,34 +850,7 @@
 
     function render() {
       const easOn = document.getElementById("easToggle").checked;
-      const filtered = ANIMALS.filter(a => activeCat === "all" || a.cat === activeCat).map(a => {
-        const sellPeak = priceMode === "be" ? a.sellPeakBE : a.sellPeakOrig;
-        const foodCostYear = a.foodM * 12 * a.feedPriceL * diffMult;
-        let revYear = 0;
-        let outPerMonthEff = a.outM;
-        let revNote = "";
-
-        if (a.outM > 0) {
-          if (a.isMilk && easOn) outPerMonthEff = a.outM * 0.75;
-          const unitP = priceMode === "be"
-            ? (easOn ? a.prodPriceBE_EAS : a.prodPriceBE_NOEAS)
-            : a.prodPriceOrig;
-          revYear = outPerMonthEff * 12 * unitP * diffMult;
-          revNote = `${Math.round(unitP * 1000 * diffMult).toLocaleString("de-DE")} €/1.000 L`;
-        } else if (a.name === "Hähne") {
-          revYear = 0;
-          revNote = "Kein direkter Erlös";
-        } else {
-          const cycleY = Math.max(a.cat === "pig" || a.name === "Kaninchen" ? 0.5 : 1.0, a.peakAge / 12.0);
-          const costBuy = a.breedNoBuy ? 0 : a.buyYoung;
-          revYear = (sellPeak - costBuy) / cycleY;
-          revNote = a.breedNoBuy ? `Nachzucht · ${a.peakAge} Mon.` : `Zyklus ${a.peakAge} Mon.`;
-        }
-
-        const netYear = revYear - foodCostYear;
-        const roiYears = (a.barnSlot > 0 && netYear > 20) ? (a.barnSlot / netYear) : null;
-        return { ...a, sellPeak, foodCostYear, revYear, outPerMonthEff, revNote, netYear, roiYears };
-      });
+      const filtered = ANIMALS.filter(a => activeCat === "all" || a.cat === activeCat).map(a => calcAnimal(a, easOn));
 
       filtered.sort((a, b) => {
         if (sortKey === "name") return a.name.localeCompare(b.name, "de") * sortDir;
@@ -823,7 +889,7 @@
             </td>
             <td>
               <div class="mono" style="font-weight:700;">${fmtEur(a.buyYoung)} → ${fmtEur(a.sellPeak)}</div>
-              <div class="sub-line">Erw. Kauf: ${fmtEur(a.buyAdult)} · Peak: ${a.peakAge}m</div>
+              <div class="sub-line">Erw. Kauf: ${fmtEur(a.buyAdultEff)} · Peak: ${a.peakAge}m</div>
             </td>
             <td>
               <div class="mono"><strong>${a.foodM} L</strong> Futter${a.foodMaxM ? ` <span class="val-warn">(bis ${a.foodMaxM}!)</span>` : ""}</div>
@@ -863,6 +929,15 @@
         priceMode = btn.dataset.mode;
         document.querySelectorAll("#modeGroup .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
         render();
+      });
+    });
+
+    document.querySelectorAll("#bonusGroup .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        animalBonus = parseFloat(btn.dataset.bonus);
+        document.querySelectorAll("#bonusGroup .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+        render();
+        renderLifecycle();
       });
     });
 
@@ -1040,13 +1115,16 @@
       if (parseInt(slider.max, 10) !== lc.maxAge) slider.max = lc.maxAge;
       const age = parseInt(slider.value, 10);
       const easOn = document.getElementById("easToggle").checked;
-      const sellScale = (priceMode === "be") ? lc.beScale : 1.0;
+      const linkedAnimal = ANIMALS.find(x => x.lcKey === lc.key);
+      const calcRes = linkedAnimal ? calcAnimal(linkedAnimal, easOn) : null;
+      const sellScale = (priceMode !== "orig" && calcRes) ? calcRes.sellFactor : 1.0;
 
       document.getElementById("ageReadout").textContent = `${age} Mon. (${(age / 12).toFixed(1).replace(".", ",")} J.)`;
       document.getElementById("lcTitle").textContent = lc.label;
 
       const curSell = sampleCurve(lc.sell, age) * sellScale;
-      const curBuy  = sampleCurve(lc.buy, age);
+      const rawBuy  = sampleCurve(lc.buy, age);
+      const curBuy  = (priceMode !== "orig") ? Math.max(rawBuy, Math.ceil(curSell / 0.90)) : rawBuy;
       const curFood = sampleCurve(lc.food, age);
       const rawOut  = sampleCurve(lc.out, age);
       const curOut  = (lc.isMilk && easOn) ? rawOut * 0.75 : rawOut;
