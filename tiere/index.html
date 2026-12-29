@@ -177,6 +177,44 @@
       font-size: 12px; color: var(--muted); line-height: 1.5;
     }
     .fc-mix strong { color: var(--fg); }
+
+    /* Trade (Ankauf & Verkauf) Calculator */
+    .age-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .age-pill {
+      padding: 2px 7px; border-radius: 5px; border: 1px solid var(--border);
+      background: var(--content); color: var(--muted); font-size: 10.5px; font-weight: 600;
+      font-family: Consolas, monospace; cursor: pointer; transition: all 0.12s;
+    }
+    .age-pill:hover { border-color: var(--primary); color: var(--fg); }
+    .age-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .extra-costs-wrap {
+      margin-top: 12px; padding: 12px 14px; border-radius: 9px;
+      background: var(--content); border: 1px solid var(--border);
+    }
+    .extra-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .extra-row {
+      display: grid; grid-template-columns: 1.5fr 110px 175px 34px; gap: 8px; align-items: center;
+      margin-top: 6px;
+    }
+    @media (max-width: 680px) { .extra-row { grid-template-columns: 1fr 90px 1fr 32px; } }
+    .extra-input {
+      width: 100%; box-sizing: border-box; padding: 5px 9px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      font-size: 12px; outline: none;
+    }
+    .extra-input:focus { border-color: var(--primary); }
+    .extra-del {
+      width: 32px; height: 29px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--card); color: #f87171; font-weight: 800; cursor: pointer;
+    }
+    .extra-del:hover { background: rgba(248,113,113,0.15); border-color: #f87171; }
+    .btn-ghost-sm {
+      padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--card); color: var(--fg); font-size: 11px; font-weight: 600;
+      cursor: pointer; transition: all 0.12s;
+    }
+    .btn-ghost-sm:hover { border-color: var(--primary); color: var(--link); }
   </style>
 </head>
 <body>
@@ -465,6 +503,87 @@
         </div>
       </div>
       <div class="fc-mix" id="fcMix"></div>
+    </section>
+
+    <!-- Ankauf- & Verkaufs-Rechner (Alters-Spanne, exakte Futterkurve & Zusatzkosten) -->
+    <section class="card no-print print-break-avoid">
+      <h2 class="sec-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Ankauf- &amp; Verkaufs-Rechner (Alters-Spanne, Futterkurve &amp; Zusatzkosten)
+      </h2>
+      <p style="margin:-4px 0 12px; font-size:12px; color:var(--muted);">
+        Wähle <strong>Ankaufs-Alter</strong> und <strong>Verkaufs-Alter</strong>: Der Rechner integriert den exakten monatlichen Futterverbrauch (z. B. Kalb 160 L → Mast 600–975 L/m), Produkt-Erlöse und deine eigenen Zusatzkosten über die gesamte Haltungs-Spanne.
+      </p>
+
+      <div class="feed-calc-bar" style="align-items:flex-start;">
+        <div>
+          <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Tierart</div>
+          <select id="trAnimal" class="fc-select"></select>
+        </div>
+        <div>
+          <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Anzahl Tiere</div>
+          <input id="trCount" type="number" min="1" max="2000" step="1" value="20" class="fc-input" />
+        </div>
+        <div>
+          <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Ankaufs-Alter (Mon.)</div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <input id="trBuyAge" type="number" min="0" max="299" step="1" value="0" class="fc-input" />
+            <label class="chk-label" style="font-size:11.5px;">
+              <input id="trOwnBreed" type="checkbox" />
+              <span>Eigene Nachzucht (0 € Ankauf)</span>
+            </label>
+          </div>
+          <div class="age-pills" id="trBuyPills"></div>
+        </div>
+        <div>
+          <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Verkaufs-Alter (Mon.)</div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input id="trSellAge" type="number" min="1" max="300" step="1" value="20" class="fc-input" />
+            <button type="button" id="trPeakBtn" class="btn-ghost-sm">Peak</button>
+          </div>
+          <div class="sub-line" id="trSpanInfo" style="margin-top:5px;">Haltungsdauer: 20 Mon.</div>
+        </div>
+      </div>
+
+      <!-- Optionale Zusatzkosten -->
+      <div class="extra-costs-wrap">
+        <div class="extra-head">
+          <div style="font-size:12px; font-weight:700; color:var(--fg);">➕ Optionale Zusatzkosten <span style="font-weight:400; color:var(--muted);">(Transport, Besamung, Stall-Anteil, Maschinen …)</span></div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn-ghost-sm" data-preset="transport">+ Transport (200 €/Tier)</button>
+            <button type="button" class="btn-ghost-sm" data-preset="eas">+ Besamung (15 €/Tier)</button>
+            <button type="button" class="btn-ghost-sm" data-preset="stall">+ Stall-Anteil (50 €/Mon.)</button>
+            <button type="button" class="btn-ghost-sm" id="trAddCostBtn" style="border-color:var(--primary); color:var(--link);">+ Eigene Kostenzeile</button>
+          </div>
+        </div>
+        <div id="trExtraList"></div>
+        <div id="trExtraEmpty" class="sub-line" style="margin-top:2px;">Keine Zusatzkosten eingetragen — klicke oben auf einen Button, um eigene Kosten hinzuzufügen.</div>
+      </div>
+
+      <!-- Ergebnisse -->
+      <div class="fc-grid" style="margin-top:14px;">
+        <div class="fc-box">
+          <div class="fc-lbl">Ankauf &amp; Verkauf</div>
+          <div class="fc-val" id="trSellVal" style="color:var(--link);">—</div>
+          <div class="fc-sub" id="trBuySub">—</div>
+        </div>
+        <div class="fc-box">
+          <div class="fc-lbl">Futterbedarf (Alterskurve)</div>
+          <div class="fc-val" id="trFoodVal" style="color:var(--warning);">—</div>
+          <div class="fc-sub" id="trFoodSub">—</div>
+        </div>
+        <div class="fc-box">
+          <div class="fc-lbl">Gesamtkosten (Spanne)</div>
+          <div class="fc-val" id="trCostVal" style="color:#f87171;">—</div>
+          <div class="fc-sub" id="trCostSub">—</div>
+        </div>
+        <div class="fc-box">
+          <div class="fc-lbl">Netto-Gewinn (Spanne)</div>
+          <div class="fc-val" id="trNetVal">—</div>
+          <div class="fc-sub" id="trNetSub">—</div>
+        </div>
+      </div>
+      <div class="fc-mix" id="trDetail"></div>
     </section>
 
     <!-- Verwendbares Futter (animalFood.xml) -->
@@ -1318,11 +1437,219 @@
         renderFeedCalc();
       });
     });
-    // Also re-sync lifecycle & feed calc when top difficulty or BE mode switches
-    document.querySelectorAll("#diffGroup .seg-btn, #modeGroup .seg-btn").forEach(btn => {
-      btn.addEventListener("click", () => { renderLifecycle(); renderFeedCalc(); });
+    // Also re-sync lifecycle, feed calc & trade calc when top controls switch
+    document.querySelectorAll("#diffGroup .seg-btn, #modeGroup .seg-btn, #bonusGroup .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => { renderLifecycle(); renderFeedCalc(); renderTradeCalc(); });
     });
+    document.getElementById("easToggle").addEventListener("change", () => { renderTradeCalc(); });
     renderFeedCalc();
+
+    // =========================================================================
+    // ANKAUF- & VERKAUFS-RECHNER (EXAKTE ALTERS-SPANNE & ZUSATZKOSTEN)
+    // =========================================================================
+    const trSel = document.getElementById("trAnimal");
+    trSel.innerHTML = LIFECYCLE.map(lc =>
+      `<option value="${lc.key}" ${lc.key === "cow_beef" ? "selected" : ""}>${lc.label} (Peak ${lc.peakAge}m)</option>`
+    ).join("");
+
+    let trExtraCosts = [];
+    let trNextId = 1;
+
+    function integrateCurve(pts, startM, endM) {
+      if (!pts || pts.length === 0 || endM <= startM) return 0;
+      let sum = 0;
+      for (let m = startM; m < endM; m++) {
+        sum += sampleCurve(pts, m + 0.5);
+      }
+      return sum;
+    }
+
+    function renderBuyPills() {
+      const lc = LIFECYCLE.find(x => x.key === trSel.value) || LIFECYCLE[0];
+      const curBuyAge = parseInt(document.getElementById("trBuyAge").value, 10) || 0;
+      const ages = lc.buy.map(p => p[0]).filter(a => a < lc.maxAge);
+      document.getElementById("trBuyPills").innerHTML = ages.map(a =>
+        `<button type="button" class="age-pill ${a === curBuyAge ? 'active' : ''}" data-age="${a}">${a}m</button>`
+      ).join("");
+      document.querySelectorAll("#trBuyPills .age-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const a = parseInt(btn.dataset.age, 10);
+          document.getElementById("trBuyAge").value = a;
+          const sellEl = document.getElementById("trSellAge");
+          if (parseInt(sellEl.value, 10) <= a) {
+            sellEl.value = Math.min(lc.maxAge, Math.max(a + 1, lc.peakAge));
+          }
+          renderBuyPills();
+          renderTradeCalc();
+        });
+      });
+      document.getElementById("trPeakBtn").textContent = `Peak (${lc.peakAge}m)`;
+    }
+
+    function renderExtraCostRows() {
+      const wrap = document.getElementById("trExtraList");
+      document.getElementById("trExtraEmpty").style.display = trExtraCosts.length ? "none" : "block";
+      wrap.innerHTML = trExtraCosts.map(c => `
+        <div class="extra-row" data-id="${c.id}">
+          <input type="text" class="extra-input tr-ec-name" value="${c.name.replace(/"/g, '&quot;')}" placeholder="Bezeichnung (z. B. Transport)" />
+          <input type="number" class="extra-input tr-ec-amt" min="0" step="1" value="${c.amount}" placeholder="€" style="font-family:Consolas,monospace;" />
+          <select class="extra-input tr-ec-mode">
+            <option value="once_animal" ${c.mode === 'once_animal' ? 'selected' : ''}>einmalig / Tier</option>
+            <option value="once_total" ${c.mode === 'once_total' ? 'selected' : ''}>einmalig gesamt</option>
+            <option value="month_animal" ${c.mode === 'month_animal' ? 'selected' : ''}>pro Monat / Tier</option>
+            <option value="month_total" ${c.mode === 'month_total' ? 'selected' : ''}>pro Monat gesamt</option>
+          </select>
+          <button type="button" class="extra-del" title="Entfernen">×</button>
+        </div>
+      `).join("");
+
+      wrap.querySelectorAll(".extra-row").forEach(row => {
+        const id = parseInt(row.dataset.id, 10);
+        const item = trExtraCosts.find(x => x.id === id);
+        if (!item) return;
+        row.querySelector(".tr-ec-name").addEventListener("input", e => { item.name = e.target.value; });
+        row.querySelector(".tr-ec-amt").addEventListener("input", e => { item.amount = Math.max(0, parseFloat(e.target.value) || 0); renderTradeCalc(); });
+        row.querySelector(".tr-ec-mode").addEventListener("change", e => { item.mode = e.target.value; renderTradeCalc(); });
+        row.querySelector(".extra-del").addEventListener("click", () => {
+          trExtraCosts = trExtraCosts.filter(x => x.id !== id);
+          renderExtraCostRows();
+          renderTradeCalc();
+        });
+      });
+    }
+
+    function addExtraCost(name, amount, mode) {
+      trExtraCosts.push({ id: trNextId++, name, amount, mode });
+      renderExtraCostRows();
+      renderTradeCalc();
+    }
+
+    function renderTradeCalc() {
+      const lc = LIFECYCLE.find(x => x.key === trSel.value) || LIFECYCLE[0];
+      const an = ANIMALS.find(x => x.lcKey === lc.key) || ANIMALS[0];
+      const easOn = document.getElementById("easToggle").checked;
+      const calcRes = calcAnimal(an, easOn);
+      const isBE = (priceMode !== "orig");
+      const sellScale = isBE ? calcRes.sellFactor : 1.0;
+
+      const count = Math.max(1, parseInt(document.getElementById("trCount").value, 10) || 1);
+      const ownBreed = document.getElementById("trOwnBreed").checked;
+      let buyAge = Math.max(0, Math.min(lc.maxAge - 1, parseInt(document.getElementById("trBuyAge").value, 10) || 0));
+      let sellAge = Math.max(buyAge + 1, Math.min(lc.maxAge, parseInt(document.getElementById("trSellAge").value, 10) || lc.peakAge));
+      const months = sellAge - buyAge;
+
+      document.getElementById("trSpanInfo").textContent = `Haltungsdauer: ${months} Mon. (${(months / 12).toFixed(1).replace(".", ",")} J.)`;
+
+      // Ankauf & Verkauf je Tier
+      const rawBuyUnit = sampleCurve(lc.buy, buyAge);
+      const sellAtBuyAge = sampleCurve(lc.sell, buyAge) * sellScale;
+      const buyUnit = ownBreed ? 0 : (isBE ? Math.max(rawBuyUnit, Math.ceil(sellAtBuyAge / 0.90)) : rawBuyUnit);
+      const arbRaised = (!ownBreed && isBE && buyUnit > rawBuyUnit);
+      const sellUnit = sampleCurve(lc.sell, sellAge) * sellScale;
+
+      const totalBuy = buyUnit * count;
+      const totalSellLive = sellUnit * count;
+
+      // Exakte monatliche Integration ueber [buyAge, sellAge)
+      const foodPerAnimal = integrateCurve(lc.food, buyAge, sellAge);
+      const totalFood = foodPerAnimal * count;
+      const totalFoodCost = totalFood * an.feedPriceL * diffMult;
+
+      const rawOutPerAnimal = integrateCurve(lc.out, buyAge, sellAge);
+      const effOutPerAnimal = (lc.isMilk && easOn) ? rawOutPerAnimal * 0.75 : rawOutPerAnimal;
+      const totalProdOut = effOutPerAnimal * count;
+      const totalProdRev = totalProdOut * calcRes.unitPriceBase * diffMult;
+
+      const totalManure = integrateCurve(lc.manure, buyAge, sellAge) * count;
+      const totalSlurry = integrateCurve(lc.slurry, buyAge, sellAge) * count;
+      const totalStraw = an.strawM * months * count;
+      const totalWater = an.waterM * months * count;
+
+      // Optionale Zusatzkosten summieren
+      let totalExtra = 0;
+      for (const c of trExtraCosts) {
+        const amt = c.amount || 0;
+        if (c.mode === "once_total") totalExtra += amt;
+        else if (c.mode === "once_animal") totalExtra += amt * count;
+        else if (c.mode === "month_total") totalExtra += amt * months;
+        else if (c.mode === "month_animal") totalExtra += amt * months * count;
+      }
+
+      const totalRev = totalSellLive + totalProdRev;
+      const totalCosts = totalBuy + totalFoodCost + totalExtra;
+      const netProfit = totalRev - totalCosts;
+      const netPerAnimal = netProfit / count;
+      const netPerMonth = netProfit / months;
+      const roiPct = totalCosts > 0 ? (netProfit / totalCosts) * 100 : null;
+
+      document.getElementById("trSellVal").textContent = fmtEur(totalRev);
+      document.getElementById("trBuySub").innerHTML =
+        `Verkauf (${sellAge}m): ${fmtEur(totalSellLive)} (${fmtEur(sellUnit)}/Tier)` +
+        (totalProdRev > 1 ? `<br/>+ ${Math.round(totalProdOut).toLocaleString("de-DE")} ${lc.outUnit}: ${fmtEur(totalProdRev)}` : "");
+
+      document.getElementById("trFoodVal").textContent = `${Math.round(totalFood).toLocaleString("de-DE")} L`;
+      document.getElementById("trFoodSub").innerHTML =
+        `Ø ${Math.round(foodPerAnimal / months)} L/Mon./Tier · Kosten: <strong>${fmtEur(totalFoodCost)}</strong>` +
+        `<br/>Stroh: ${Math.round(totalStraw).toLocaleString("de-DE")} L${totalWater > 0 ? ` · Wasser: ${Math.round(totalWater).toLocaleString("de-DE")} L` : ""}`;
+
+      document.getElementById("trCostVal").textContent = `-${fmtEur(totalCosts)}`;
+      document.getElementById("trCostSub").innerHTML =
+        `Ankauf (${buyAge}m): ${fmtEur(totalBuy)}${ownBreed ? " (Nachzucht)" : ` (${fmtEur(buyUnit)}/Tier)`}` +
+        `<br/>Futter: ${fmtEur(totalFoodCost)} · Zusatz: ${fmtEur(totalExtra)}`;
+
+      const netEl = document.getElementById("trNetVal");
+      netEl.textContent = `${netProfit >= 0 ? "+" : ""}${fmtEur(netProfit)}`;
+      netEl.style.color = netProfit >= 0 ? "var(--success)" : "#f87171";
+      document.getElementById("trNetSub").innerHTML =
+        `${netPerAnimal >= 0 ? "+" : ""}${fmtEur(netPerAnimal)} / Tier · ${netPerMonth >= 0 ? "+" : ""}${fmtEur(netPerMonth)} / Mon.` +
+        (roiPct !== null ? `<br/>Rendite auf Einsatz: <strong>${roiPct >= 0 ? "+" : ""}${roiPct.toFixed(1).replace(".", ",")} %</strong>` : "");
+
+      let warns = [];
+      if ((lc.key === "cow_beef" || lc.key === "cow_brahman") && sellAge > 27) {
+        warns.push(`⚠️ <strong>Futter-Falle:</strong> Ab 28 Monaten springt der Futterverbrauch auf 975 L/Monat, während der Verkaufswert fällt!`);
+      }
+      if (arbRaised) {
+        warns.push(`🛡️ <strong>BE-Arbitrage-Schutz:</strong> Ankaufspreis bei ${buyAge}m automatisch auf ${fmtEur(buyUnit)}/Tier angehoben (Verkauf / 0,90).`);
+      }
+      const dungTxt = (totalManure > 0 || totalSlurry > 0)
+        ? `<strong>Dünger-Ertrag in ${months} Mon.:</strong> ${Math.round(totalManure).toLocaleString("de-DE")} L Mist${totalSlurry > 0 ? ` + ${Math.round(totalSlurry).toLocaleString("de-DE")} L Gülle` : ""}.`
+        : `Kein Mist/Gülle-Anfall bei dieser Tierart.`;
+      document.getElementById("trDetail").innerHTML =
+        `<strong>Spanne ${buyAge}m → ${sellAge}m (${count}× ${an.name}):</strong> ${dungTxt}` +
+        (warns.length ? `<br/>${warns.join(" · ")}` : "");
+    }
+
+    trSel.addEventListener("change", () => {
+      const lc = LIFECYCLE.find(x => x.key === trSel.value) || LIFECYCLE[0];
+      document.getElementById("trBuyAge").max = lc.maxAge - 1;
+      document.getElementById("trSellAge").max = lc.maxAge;
+      document.getElementById("trBuyAge").value = 0;
+      document.getElementById("trSellAge").value = lc.peakAge;
+      renderBuyPills();
+      renderTradeCalc();
+    });
+    document.getElementById("trCount").addEventListener("input", renderTradeCalc);
+    document.getElementById("trOwnBreed").addEventListener("change", renderTradeCalc);
+    document.getElementById("trBuyAge").addEventListener("input", () => { renderBuyPills(); renderTradeCalc(); });
+    document.getElementById("trSellAge").addEventListener("input", renderTradeCalc);
+    document.getElementById("trPeakBtn").addEventListener("click", () => {
+      const lc = LIFECYCLE.find(x => x.key === trSel.value) || LIFECYCLE[0];
+      document.getElementById("trSellAge").value = lc.peakAge;
+      renderTradeCalc();
+    });
+    document.getElementById("trAddCostBtn").addEventListener("click", () => addExtraCost("Eigene Kosten", 100, "once_total"));
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.preset;
+        if (p === "transport") addExtraCost("Tiertransport", 200, "once_animal");
+        else if (p === "eas") addExtraCost("Besamung / Tierarzt (EAS)", 15, "once_animal");
+        else if (p === "stall") addExtraCost("Stall-Anteil / Pacht", 50, "month_total");
+      });
+    });
+
+    renderBuyPills();
+    renderExtraCostRows();
+    renderTradeCalc();
   </script>
 </body>
 </html>
