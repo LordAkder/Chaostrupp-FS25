@@ -122,8 +122,8 @@
       <div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <span class="pill">Geistal v1.5.1.0</span>
-          <span class="pill">Wirtschaft: Normal</span>
-          <span class="pill">Balanced Economy</span>
+          <span class="pill">Wirtschaft: Schwer</span>
+          <span class="pill">Balanced Economy: Entspannt (7.500 €/ha)</span>
           <span class="pill">Precision Farming</span>
         </div>
         <h1 class="header-title">
@@ -151,9 +151,18 @@
           <div>
             <div class="ctrl-label">Wirtschaftsschwierigkeit</div>
             <div class="seg-group" id="diffGroup">
-              <button class="seg-btn" data-diff="1.0">Schwer (1,0×)</button>
-              <button class="seg-btn active" data-diff="1.8">Normal (1,8×)</button>
+              <button class="seg-btn active" data-diff="1.0">Schwer (1,0×)</button>
+              <button class="seg-btn" data-diff="1.8">Normal (1,8×)</button>
               <button class="seg-btn" data-diff="3.0">Einfach (3,0×)</button>
+            </div>
+          </div>
+          <div>
+            <div class="ctrl-label">BE Preisniveau (60.000 €/ha Landpreis)</div>
+            <div class="seg-group" id="levelGroup">
+              <button class="seg-btn" data-level="map_neutral">Karten-Std. (4.805 €)</button>
+              <button class="seg-btn active" data-level="roi_casual">Entspannt · 8 J. (7.500 €)</button>
+              <button class="seg-btn" data-level="roi_balanced">Ausgewogen · 12 J. (5.000 €)</button>
+              <button class="seg-btn" data-level="roi_realistic">Realistisch · 18 J. (3.333 €)</button>
             </div>
           </div>
           <div>
@@ -244,7 +253,7 @@
         <div class="info-box">
           <h3>🌼 Zwischenfrüchte &amp; Fruchtfolge-Bonus</h3>
           <p>
-            Nach frühem Sommergetreide (oder Wintergerste) <strong>Blühende Zwischenfrucht</strong> säen → im Februar <strong>300 €/ha Subvention</strong> (Normal) + <strong>25 kg Gratis-N</strong> beim Einarbeiten! Auf der <a href="../precision-farming/">Boden- &amp; Saat-Seite</a> siehst du alle Boden-Boni (Lehm = 125 %!).
+            Nach frühem Sommergetreide (oder Wintergerste) <strong>Blühende Zwischenfrucht</strong> säen → im Februar <strong>200 €/ha Subvention</strong> (Schwer) + <strong>25 kg Gratis-N</strong> beim Einarbeiten! Auf der <a href="../precision-farming/">Boden- &amp; Saat-Seite</a> siehst du alle Boden-Boni (Lehm = 125 %!).
           </p>
         </div>
       </div>
@@ -253,8 +262,15 @@
 
   <script src="../assets/nav.js"></script>
   <script>
-    // Exakte Geistal v1.5.1.0 + Balanced Economy v4 Daten (Basis = Schwer 1.0x, Ertrag bei 1,95x)
-    const MEDIAN_HA = 4936.0;
+    // Exakte Geistal v1.5.1.0 + Balanced Economy (ROI-Preisniveaus bei 60.000 €/ha Landpreis, Karte = 4.805 €/ha)
+    const MEDIAN_HA = 4805.0;
+    const LAND_PRICE_HA = 60000.0;
+    const PRICE_LEVEL_TARGETS = {
+      map_neutral: MEDIAN_HA,
+      roi_casual: Math.round(LAND_PRICE_HA / 8.0),     // 7.500 €/ha
+      roi_balanced: Math.round(LAND_PRICE_HA / 12.0),  // 5.000 €/ha
+      roi_realistic: Math.round(LAND_PRICE_HA / 18.0)  // 3.333 €/ha
+    };
     const SEED_P = 0.90;
     const LIME_HA = 112.5;
     const HERB_HA = 144.0;
@@ -277,9 +293,9 @@
       { name: "Sorghumhirse", id: "SORGHUM", icon: "🌿", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Apr–Mai", harv: "Jul–Sep", lps: 0.820, seed: 0.0035, straw: 0, lime: true, origP: 0.430, peakM: "Jan", peakF: 1.22, tip: "Sehr geringe Saatgutkosten & wenig N-Entzug — top für Schweine, Pferde & Hühner." },
       { name: "Sommergerste", id: "BARLEY", icon: "🌾", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 0.93, plant: "Feb–Mär", harv: "Jun–Aug", lps: 0.960, seed: 0.0265, straw: 3.68, lime: true, origP: 0.313, peakM: "Jan", peakF: 1.21, tip: "Kurze Feldbelegung + Stroh → perfekt kombinierbar mit Winter-Zwischenfrucht." },
       { name: "Hafer", id: "OAT", icon: "🌾", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 0.93, plant: "Mär–Apr", harv: "Jun–Aug", lps: 0.570, seed: 0.0340, straw: 3.68, lime: true, origP: 0.532, peakM: "Jan", peakF: 1.21, tip: "Sparsamstes Getreide beim Stickstoff (80–140 kg N) + Stroh + Pferdefutter." },
-      { name: "Sommerweizen", id: "WHEAT", icon: "🌾", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 0.93, plant: "Feb–Mär", harv: "Jul–Sep", lps: 0.668, seed: 0.0308, straw: 3.68, lime: true, origP: 0.337, peakM: "Jan", peakF: 1.21, tip: "Mit Blühender Zwischenfrucht (+300 €/ha + 25 kg N) auf Augenhöhe mit Winterweizen." },
+      { name: "Sommerweizen", id: "WHEAT", icon: "🌾", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 0.93, plant: "Feb–Mär", harv: "Jul–Sep", lps: 0.668, seed: 0.0308, straw: 3.68, lime: true, origP: 0.337, peakM: "Jan", peakF: 1.21, tip: "Mit Blühender Zwischenfrucht (+200 €/ha + 25 kg N) auf Augenhöhe mit Winterweizen." },
       { name: "Langkornreis", id: "RICELONGGRAIN", icon: "🍚", mod: false, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Apr", harv: "Aug–Sep", lps: 0.900, seed: 0.050, straw: 0, lime: true, origP: 0.530, peakM: "Jul", peakF: 1.05, tip: "Normaler Mähdrescher + variable Saatstärke in PF (kein geflutetes Reisfeld nötig)." },
-      { name: "Senf", id: "MUSTARD", icon: "🌼", mod: true, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Mär–Apr", harv: "Jul–Nov", lps: 0.260, seed: 0.004, straw: 0, lime: true, origP: 0.941, peakM: "Aug", peakF: 1.26, tip: "Dreschbar + 150 €/ha ZF-Subvention (Normal) + 1,125× Lehm-Saatbonus in PF!" },
+      { name: "Senf", id: "MUSTARD", icon: "🌼", mod: true, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, plant: "Mär–Apr", harv: "Jul–Nov", lps: 0.260, seed: 0.004, straw: 0, lime: true, origP: 0.941, peakM: "Aug", peakF: 1.26, tip: "Dreschbar + 100 €/ha ZF-Subvention (Schwer) + 1,125× Lehm-Saatbonus in PF!" },
       { name: "Ackergras (Drusch)", id: "FIELDGRASS", icon: "🌱", mod: true, cat: "summer", wc: "COMBINE_STANDARD", seas: 1.00, grassCap: true, plant: "Feb–Nov", harv: "Mär–Nov", lps: 0.200, seed: 0.0067, straw: 0, lime: true, origP: 0.290, peakM: "Sep", peakF: 1.95, tip: "Drusch ist nur Nebenprodukt (3.900 L/ha) — primär als Mäh-/Heugras gedacht!" },
 
       // Mais & Sonnenblumen
@@ -309,7 +325,8 @@
       SPECIAL_CROP:     { label: "Spezialkultur", cls: "badge-wc-special" }
     };
 
-    let diffMult = 1.8;
+    let diffMult = 1.0;
+    let priceLevel = "roi_casual";
     let beMode = "mod";
     let usePeak = false;
     let activeCat = "all";
@@ -368,10 +385,13 @@
           else if (c.wc === "SPECIAL_CROP") effM = 1.35;
           else if (c.wc === "MAIZE_SUNFLOWER") effM = 1.10;
         }
-        const clsTarget = MEDIAN_HA * effM * c.seas;
+        const baseTarget = PRICE_LEVEL_TARGETS[priceLevel] || MEDIAN_HA;
+        const clsTarget = baseTarget * effM * c.seas;
         const origNet = (yHa * c.origP + strawVal) - costHa;
-        // Aktualisierter Character Corridor (+/- 5% Soft-Band aus BE v5)
-        const effTarget = Math.max(clsTarget * 0.95, Math.min(clsTarget * 1.05, origNet));
+        // Level-invarianter Character Corridor (+/- 5% Soft-Band)
+        const levelRatio = baseTarget / MEDIAN_HA;
+        const scaledOrigNet = origNet * levelRatio;
+        const effTarget = Math.max(clsTarget * 0.95, Math.min(clsTarget * 1.05, scaledOrigNet));
         const needRev = Math.max(clsTarget * 0.35, effTarget + costHa - strawVal);
         const maxR = c.grassCap ? 1.50 : 10.0;
         basePrice = Math.max(c.origP * 0.10, Math.min(c.origP * maxR, needRev / yHa));
@@ -473,6 +493,14 @@
       btn.addEventListener("click", () => {
         diffMult = parseFloat(btn.dataset.diff);
         document.querySelectorAll("#diffGroup .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+
+    document.querySelectorAll("#levelGroup .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        priceLevel = btn.dataset.level;
+        document.querySelectorAll("#levelGroup .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
         render();
       });
     });
